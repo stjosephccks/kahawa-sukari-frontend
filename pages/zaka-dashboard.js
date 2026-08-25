@@ -135,7 +135,7 @@ export default function ZakaDashboard() {
 
           {/* Summary Cards */}
           {summary && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div className="bg-white rounded-xl shadow-md p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -145,20 +145,6 @@ export default function ZakaDashboard() {
                   <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
                     <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white rounded-xl shadow-md p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-gray-600 text-sm">Total Amount</p>
-                    <p className="text-3xl font-bold text-green-600">{formatCurrency(summary.totalAmount)}</p>
-                  </div>
-                  <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                    <svg className="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
                 </div>
@@ -204,8 +190,6 @@ export default function ZakaDashboard() {
                     <tr className="border-b border-gray-200">
                       <th className="text-left py-3 px-4 text-gray-600 font-semibold">Month</th>
                       <th className="text-left py-3 px-4 text-gray-600 font-semibold">Year</th>
-                      <th className="text-left py-3 px-4 text-gray-600 font-semibold">Amount</th>
-                      <th className="text-left py-3 px-4 text-gray-600 font-semibold">Method</th>
                       <th className="text-left py-3 px-4 text-gray-600 font-semibold">Date</th>
                     </tr>
                   </thead>
@@ -214,16 +198,6 @@ export default function ZakaDashboard() {
                       <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
                         <td className="py-3 px-4 text-gray-800">{payment.month}</td>
                         <td className="py-3 px-4 text-gray-800">{payment.year}</td>
-                        <td className="py-3 px-4 text-gray-800 font-semibold">{formatCurrency(payment.amount)}</td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                            payment.paymentMethod === 'cash' ? 'bg-green-100 text-green-800' :
-                            payment.paymentMethod === 'mpesa' ? 'bg-blue-100 text-blue-800' :
-                            'bg-purple-100 text-purple-800'
-                          }`}>
-                            {payment.paymentMethod.toUpperCase()}
-                          </span>
-                        </td>
                         <td className="py-3 px-4 text-gray-600">{formatDate(payment.paymentDate)}</td>
                       </tr>
                     ))}

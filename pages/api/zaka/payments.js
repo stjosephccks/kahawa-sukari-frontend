@@ -36,28 +36,23 @@ export default async function handler(req, res) {
 
       // Calculate summary statistics
       const totalPayments = paymentsArray.length;
-      const totalAmount = paymentsArray.reduce((sum, p) => sum + (p.amount || 0), 0);
-      
+
       // Group payments by year
       const paymentsByYear = {};
       paymentsArray.forEach(payment => {
         if (!payment) return;
-        
+
         const year = payment.year;
         if (!paymentsByYear[year]) {
           paymentsByYear[year] = {
             count: 0,
-            amount: 0,
             months: {}
           };
         }
         paymentsByYear[year].count += 1;
-        paymentsByYear[year].amount += payment.amount || 0;
-        
+
         if (!paymentsByYear[year].months[payment.month]) {
           paymentsByYear[year].months[payment.month] = {
-            amount: payment.amount || 0,
-            paymentMethod: payment.paymentMethod,
             paymentDate: payment.paymentDate
           };
         }
@@ -84,7 +79,6 @@ export default async function handler(req, res) {
         payments: paymentsArray,
         summary: {
           totalPayments,
-          totalAmount,
           paymentsByYear,
           currentMonthPayment: currentMonthPayment || null,
           isCurrentMonthPaid: !!currentMonthPayment
