@@ -206,26 +206,6 @@ export default function ZakaDashboard() {
               </div>
             )}
           </div>
-
-          {/* Yearly Summary */}
-          {summary && summary.paymentsByYear && Object.keys(summary.paymentsByYear).length > 0 && (
-            <div className="bg-white rounded-xl shadow-md p-6 mt-6">
-              <h3 className="text-xl font-bold text-gray-800 mb-4">Yearly Summary</h3>
-              <div className="space-y-4">
-                {Object.entries(summary.paymentsByYear)
-                  .sort(([a], [b]) => b - a)
-                  .map(([year, data]) => (
-                    <div key={year} className="border border-gray-200 rounded-lg p-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <h4 className="font-semibold text-gray-800">{year}</h4>
-                        <span className="text-green-600 font-bold">{formatCurrency(data.amount)}</span>
-                      </div>
-                      <p className="text-sm text-gray-600">{data.count} payments made</p>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Footer */}
