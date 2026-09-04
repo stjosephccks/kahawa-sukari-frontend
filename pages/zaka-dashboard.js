@@ -211,7 +211,7 @@ export default function ZakaDashboard() {
         {/* Footer */}
         <footer className="bg-gray-800 text-white py-6 mt-12">
           <div className="container mx-auto px-4 text-center">
-            <p className="text-gray-400">© 2024 St. Joseph Catholic Church Kahawa Sukari</p>
+            <p className="text-gray-400">© {new Date().getFullYear()} St. Joseph Catholic Church Kahawa Sukari</p>
           </div>
         </footer>
       </div>
