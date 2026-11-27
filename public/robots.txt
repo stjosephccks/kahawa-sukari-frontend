@@ -1,9 +1,0 @@
-# *
-User-agent: *
-Allow: /
-
-# Host
-Host: https://stjosephchurchkahawasukari.org
-
-# Sitemaps
-Sitemap: https://stjosephchurchkahawasukari.org/sitemap.xml
