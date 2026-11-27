@@ -18,8 +18,8 @@ function CatholicWomenAssociation() {
   return (
     <Layout>
      <SEO title="Catholic Women Association (CWA) | St. Joseph Catholic Church Kahawa Sukari"
-        description="St.Joseph Catholic Church Kahawa Sukari | Catholic Women Association"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Catholic Women Association, Church Catholic Women Association, Church Events"
+        description="St. Joseph Catholic Church Kahawa Sukari | Catholic Women Association"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Catholic Women Association, Church Catholic Women Association, Church Events"
         url="https://stjosephchurchkahawasukari.org/formation/cwa"
       />
       <div className="min-h-screen bg-gray-50">
@@ -192,8 +192,8 @@ function CatholicWomenAssociation() {
                     Announcement
                   </h2>
                   <div className="flex justify-center">
-                    <div className="bg-blue-50 p-6 rounded-lg max-w-2xl w-full text-center">
-                      <p className="text-blue-800 text-lg">
+                    <div className="border border-primary/15 p-6 max-w-2xl w-full text-center">
+                      <p className="text-gray-700 text-lg">
                         The Catholic Women Association (CWA) is a vibrant
                         community of Catholic women dedicated to spiritual
                         growth, family life, and service to the Church and

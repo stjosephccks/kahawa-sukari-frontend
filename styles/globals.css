@@ -2,35 +2,94 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  /* font-family: "Roboto", sans-serif; */
-  font-family: "Roboto Flex", sans-serif;
-  /* font-family: "Roboto Slab", serif; */
-}
-.special-text {
-  font-family: "Roboto Slab", serif;
-}
-.passage {
-  @apply text-gray-700 leading-relaxed my-2;
-}
-h1,
-h2,
-h3 {
-  font-family: "Roboto Flex", sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-white font-sans text-text1 antialiased;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    line-height: 1.65;
+  }
+
+  /* Editorial serif for page and section headings */
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    @apply text-4xl;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  h2 {
+    @apply text-2xl md:text-3xl;
+  }
+
+  h3 {
+    @apply text-xl md:text-2xl;
+    letter-spacing: -0.01em;
+  }
+
+  /* Small labels stay in the UI sans */
+  h4,
+  h5,
+  h6 {
+    @apply font-sans font-semibold;
+    letter-spacing: 0.005em;
+  }
+
+  h4 {
+    @apply text-base;
+  }
+
+  h5 {
+    @apply text-sm;
+  }
+
+  h6 {
+    @apply text-sm uppercase tracking-wider text-gray-600;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
-ul li a {
-  @apply block text-white  px-2 w-full pb-1;
-}
-h1 {
-  @apply text-4xl;
-}
-h2 {
-  @apply font-bold text-2xl;
-}
-h3 {
-  @apply text-2xl;
-}
-.dropdown li a {
-  @apply my-2;
+@layer components {
+  /* Small uppercase label that opens a section */
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-primary1;
+  }
+
+  /* Used for scripture and lead quotes */
+  .special-text {
+    @apply font-display italic;
+    letter-spacing: -0.01em;
+  }
+
+  .passage {
+    @apply text-gray-700 leading-relaxed my-2;
+  }
+
+  ul li a {
+    @apply block text-white px-2 w-full pb-1;
+  }
+
+  .dropdown li a {
+    @apply my-2;
+  }
+
+  /* Nav links highlight in the brand gold, on desktop and mobile */
+  nav ul li:hover > a {
+    color: theme("colors.secondary");
+  }
 }

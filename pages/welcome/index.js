@@ -82,20 +82,46 @@ function welcome() {
                 </h3>
                 <ul className="divide-y divide-gray-200">
                   <li className="flex flex-col sm:flex-row sm:justify-between py-3">
-                    <span className="font-medium text-gray-700 mb-1 sm:mb-0">Weekday Mass ( Tue - Fri)</span>
-                    <span className="text-gray-600 sm:text-right">6:30 AM & 5:30 PM</span>
+                    <span className="font-medium text-gray-700 mb-1 sm:mb-0">Weekday Mass (Tuesday – Friday)</span>
+                    <span className="text-gray-600 sm:text-right">7:30 AM & 6:00 PM</span>
                   </li>
                   <li className="flex flex-col sm:flex-row sm:justify-between py-3">
-                    <span className="font-medium text-gray-700 mb-1 sm:mb-0">Saturday and Monday</span>
+                    <span className="font-medium text-gray-700 mb-1 sm:mb-0">Monday & Saturday</span>
                     <span className="text-gray-600 sm:text-right">7:30 AM</span>
                   </li>
-                  <li className="flex flex-col sm:flex-row sm:justify-between py-3">
-                    <span className="font-medium text-gray-700 mb-1 sm:mb-0">Sunday Mass</span>
-                    <span className="text-gray-600 sm:text-right">7:30 AM, 9:00 AM, 10:30 AM, 12 NOON</span>
+                  <li className="py-3">
+                    <span className="font-medium text-gray-700">
+                      Sunday — St. Joseph Catholic Church, Kahawa Sukari
+                    </span>
+                    <div className="mt-2 space-y-1 text-sm text-gray-600">
+                      <div className="flex justify-between">
+                        <span>8:00 AM</span>
+                        <span>Kiswahili</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>10:00 AM</span>
+                        <span>English</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>12:00 noon</span>
+                        <span>English</span>
+                      </div>
+                    </div>
                   </li>
-                  <li className="flex flex-col sm:flex-row sm:justify-between py-3">
-                    <span className="font-medium text-gray-700 mb-1 sm:mb-0">St. Joseph Kahawa Wendani</span>
-                    <span className="text-gray-600 sm:text-right">9:30 AM (Sunday)</span>
+                  <li className="py-3">
+                    <span className="font-medium text-gray-700">
+                      Sunday — St. John Paul II, Kahawa Wendani
+                    </span>
+                    <div className="mt-2 space-y-1 text-sm text-gray-600">
+                      <div className="flex justify-between">
+                        <span>8:30 AM</span>
+                        <span>Kiswahili</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>10:30 AM</span>
+                        <span>English</span>
+                      </div>
+                    </div>
                   </li>
                 </ul>
               </div>
@@ -195,7 +221,7 @@ function welcome() {
                       </a>
                       <p className="text-gray-600 flex items-center">
                         <span className="mr-2">📍</span>
-                        Location: [Next to St.Joseph Catholic Church Kahawa
+                        Location: [Next to St. Joseph Catholic Church Kahawa
                         Sukari]
                       </p>
                     </div>
@@ -448,14 +474,14 @@ function welcome() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
                   <h3 className="text-2xl font-semibold mb-4">
-                    St. Joseph Kahawa Wendani
+                    St. John Paul II, Kahawa Wendani
                   </h3>
                   <p className="mb-4 text-gray-700">
                     Our outstation at Kahawa Wendani serves the local community
                     with regular Mass services and religious education programs.
                   </p>
                   <ul className="mb-4 space-y-2 text-gray-600">
-                    <li>• Sunday Mass at 9:30 AM</li>
+                    <li>• Sunday Masses at 8:30 AM (Kiswahili) and 10:30 AM (English)</li>
                     <li>• Catechism classes</li>
                     <li>• Youth programs</li>
                     <li>• Community outreach</li>
@@ -472,7 +498,7 @@ function welcome() {
                     </p>
                     <p className="text-gray-600 flex items-center">
                       <span className="mr-2">📍</span>
-                      Location: [Opposite St.Joseph Hospital ]
+                      Location: [Opposite St. Joseph Hospital ]
                     </p>
                   </div>
                 </div>

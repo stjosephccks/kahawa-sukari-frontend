@@ -135,11 +135,11 @@ function Formations() {
                   </div>
                 </div>
 
-                <div className="mt-8 p-4 bg-blue-50 rounded-lg">
-                  <h3 className="text-xl font-bold text-blue-900 mb-2">
+                <div className="mt-8 border border-primary/15 bg-white p-6">
+                  <h3 className="text-xl font-bold text-primary mb-2">
                     Contact Information
                   </h3>
-                  <p className="text-blue-800">
+                  <p className="text-gray-600">
                     For more information about any of our formation groups,
                     please contact:
                     <br />

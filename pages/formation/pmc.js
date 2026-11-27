@@ -18,8 +18,8 @@ function Pmc() {
   return (
     <Layout>
       <SEO title="Pontifical Missionary Childhood (PMC) | St. Joseph Catholic Church Kahawa Sukari"
-        description="St.Joseph Catholic Church Kahawa Sukari | Pontifical Missionary Childhood"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Pontifical Missionary Childhood, Church Pontifical Missionary Childhood, Church Events"
+        description="St. Joseph Catholic Church Kahawa Sukari | Pontifical Missionary Childhood"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Pontifical Missionary Childhood, Church Pontifical Missionary Childhood, Church Events"
         url="https://stjosephchurchkahawasukari.org/formation/pmc"
       />
       <div className="min-h-screen bg-gray-50">
@@ -97,7 +97,7 @@ function Pmc() {
                         <li>Sunday Rosary Recitation at 9:00 AM</li>
                         <li>Gospel Reading Discussion</li>
                         <li>Choir Practice at 9:00 AM</li>
-                        <li>PMC Mass Attendance at 10:30 AM-Sunday</li>
+                        <li>PMC Mass attendance at the 10:00 AM Sunday Mass (English)</li>
                         <li>Visiting Sick Children</li>
                         <li>Annual PMC Mass with Cardinal</li>
                         <li>PMC Festivals</li>

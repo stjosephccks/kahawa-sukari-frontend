@@ -29,9 +29,9 @@ function MantleOfStJoseph() {
 
   return (
     <Layout>
-   <SEO title="St.Joseph Catholic Church Kahawa Sukari | Mantle of St. Joseph"
-        description="St.Joseph Catholic Church Kahawa Sukari | Mantle of St. Joseph"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Mantle of St. Joseph, Church Mantle of St. Joseph, Church Events"
+   <SEO title="St. Joseph Catholic Church Kahawa Sukari | Mantle of St. Joseph"
+        description="St. Joseph Catholic Church Kahawa Sukari | Mantle of St. Joseph"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Mantle of St. Joseph, Church Mantle of St. Joseph, Church Events"
         url="https://stjosephchurchkahawasukari.org/formation/mantle"
       />
       <div className="min-h-screen bg-gray-50">
@@ -135,8 +135,8 @@ function MantleOfStJoseph() {
                         Liturgical Ministry
                       </h3>
                       <ul className="space-y-2 text-gray-600">
-                        <li>10.30 AM Mass animation during mid-term breaks
-                          and the last Sunday before a new term begins.</li>
+                        <li>Mass animation during mid-term breaks and the
+                          last Sunday before a new term begins.</li>
 
                       </ul>
                     </div>

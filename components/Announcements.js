@@ -1,6 +1,14 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
-import { FaBell, FaCalendarAlt, FaClock, FaChurch } from "react-icons/fa";
+
+const formatDate = (value) => {
+  if (!value) return null;
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
 
 export default function Announcements({ maxItems = 3 }) {
   const [announcements, setAnnouncements] = useState([]);
@@ -11,7 +19,6 @@ export default function Announcements({ maxItems = 3 }) {
     const fetchAnnouncements = async () => {
       try {
         const response = await axios.get("/api/announcements");
-        // Sort by date, newest first
         const sorted = response.data.sort(
           (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
         );
@@ -27,99 +34,70 @@ export default function Announcements({ maxItems = 3 }) {
   }, []);
 
   if (isLoading) {
+    return <p className="py-10 text-sm text-gray-500">Loading announcements…</p>;
+  }
+
+  if (announcements.length === 0) {
     return (
-      <div className="flex justify-center items-center p-12">
-        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary"></div>
-      </div>
+      <p className="border-t border-gray-200 py-10 text-sm text-gray-500">
+        No notices have been published yet. Please check back soon.
+      </p>
     );
   }
 
-  // if (announcements.length === 0) {
-  //   return (
-  //     <div className="text-center p-8 bg-gray-50 rounded-lg">
-  //       <FaBell className="mx-auto text-3xl text-gray-300 mb-3" />
-  //       <h3 className="text-gray-700">No announcements available</h3>
-  //       <p className="text-gray-500 text-sm mt-1">Please check back later</p>
-  //     </div>
-  //   );
-  // }
-
-  const displayedAnnouncements = showAll 
-    ? announcements 
+  const displayedAnnouncements = showAll
+    ? announcements
     : announcements.slice(0, maxItems);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-100">
-     
-
-      <div className="divide-y divide-gray-100">
-      
+    <div>
+      <div className="border-t border-gray-200">
         {displayedAnnouncements.map((announcement) => (
-          
-          <div key={announcement._id} className="p-4 hover:bg-gray-50 transition-colors">
-            <div className="bg-primary text-white p-4 rounded-t-lg">
-        <div className="flex items-center">
-          <FaBell className="mr-3 text-xl" />
-          <h2 className="text-xl font-semibold">Parish Notices</h2>
-        </div>
-      </div>
-            <div className="flex items-start">
-              <div className="flex-1">
-                <div className="flex justify-between items-start">
-                  <h3 className="font-semibold text-gray-900">
-                    {announcement.title}
-                  </h3>
-                </div>
-                <p className="mt-1 text-gray-700">
-                  {announcement.description}
-                </p>
+          <article
+            key={announcement._id}
+            className="border-b border-gray-200 py-7"
+          >
+            {formatDate(announcement.updatedAt) && (
+              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-gray-500">
+                {formatDate(announcement.updatedAt)}
+              </p>
+            )}
 
-                {announcement.massScheduleAssignments?.length > 0 && (
-                  <div className="mt-3 bg-gray-50 p-3 rounded">
-                    <h4 className="text-sm font-medium text-gray-800 flex items-center mb-2">
-                      <FaCalendarAlt className="mr-2 text-primary" />
-                       Schedule
-                    </h4>
-                    <ul className="space-y-2">
-                      {announcement.massScheduleAssignments.map((item, i) => (
-                        <li key={i} className="text-sm text-gray-700">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-medium">{item.name}</span>
-                            {item.time && (
-                              <span className="inline-flex items-center text-xs text-gray-600">
-                                <FaClock className="mr-1" />
-                                {item.time}
-                              </span>
-                            )}
-                            {item.location && (
-                              <span className="inline-flex items-center text-xs text-gray-600">
-                                <FaChurch className="mr-1" />
-                                {item.location}
-                              </span>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
+            <h3 className="mt-2 font-display text-xl text-primary">
+              {announcement.title}
+            </h3>
+
+            {announcement.description && (
+              <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-gray-700">
+                {announcement.description}
+              </p>
+            )}
+
+            {announcement.massScheduleAssignments?.length > 0 && (
+              <dl className="mt-4 space-y-2 border-l-2 border-secondary/70 pl-4 text-sm">
+                {announcement.massScheduleAssignments.map((item, i) => (
+                  <div key={i} className="flex flex-wrap items-baseline gap-x-3">
+                    <dt className="font-medium text-primary">{item.name}</dt>
+                    {item.time && <dd className="text-gray-600">{item.time}</dd>}
+                    {item.location && (
+                      <dd className="text-gray-500">{item.location}</dd>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
-          </div>
+                ))}
+              </dl>
+            )}
+          </article>
         ))}
       </div>
 
       {announcements.length > maxItems && (
-        <div className="p-4 text-center border-t border-gray-100">
-          <button
-            onClick={() => setShowAll(!showAll)}
-            className="text-sm text-primary hover:text-primary-dark font-medium"
-          >
-            {showAll ? 'Show Less' : `View All (${announcements.length})`}
-          </button>
-        </div>
+        <button
+          onClick={() => setShowAll(!showAll)}
+          className="mt-6 text-sm font-medium text-primary underline decoration-secondary decoration-2 underline-offset-4 transition-colors hover:text-primary1"
+        >
+          {showAll ? "Show less" : `View all ${announcements.length} notices`}
+        </button>
       )}
     </div>
   );
 }
- 

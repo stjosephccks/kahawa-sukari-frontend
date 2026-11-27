@@ -1,9 +1,9 @@
-# https://www.robotstxt.org/robotstxt.html
+# *
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /_next/
-Disallow: /*.json$
 
-# Sitemap location
+# Host
+Host: https://stjosephchurchkahawasukari.org
+
+# Sitemaps
 Sitemap: https://stjosephchurchkahawasukari.org/sitemap.xml

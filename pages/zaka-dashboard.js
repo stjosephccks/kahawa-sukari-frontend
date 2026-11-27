@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
 import Link from 'next/link';
+import ZakaGiving from '@/components/ZakaGiving';
 
 export default function ZakaDashboard() {
   const router = useRouter();
@@ -171,6 +172,11 @@ export default function ZakaDashboard() {
               </div>
             </div>
           )}
+
+          {/* How to pay */}
+          <div className="bg-white rounded-xl shadow-md p-6 mb-6">
+            <ZakaGiving compact />
+          </div>
 
           {/* Payment History */}
           <div className="bg-white rounded-xl shadow-md p-6">

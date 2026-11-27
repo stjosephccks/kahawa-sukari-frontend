@@ -14,8 +14,8 @@ function ChildrenBecomingCatholic() {
   return (
     <Layout>
       <SEO title="RCIC - Children's Faith Formation | St. Joseph Catholic Church Kahawa Sukari"
-        description="St.Joseph  Catholic Church Kahawa Sukari | Right of Christian Initiation for Children (RCIC)"
-        keywords="St.Joseph Catholic Kahawa Sukari, Right of Christian Initiation for Children (RCIC), Church Right of Christian Initiation for Children (RCIC), Church Events"
+        description="St. Joseph  Catholic Church Kahawa Sukari | Right of Christian Initiation for Children (RCIC)"
+        keywords="St. Joseph Catholic Kahawa Sukari, Right of Christian Initiation for Children (RCIC), Church Right of Christian Initiation for Children (RCIC), Church Events"
         url="https://stjosephchurchkahawasukari.org/sacraments/rcic"
       />
       <Hero text={text} title={title} imageUrl={imageurl} />

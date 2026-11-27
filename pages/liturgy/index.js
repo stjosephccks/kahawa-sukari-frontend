@@ -14,8 +14,8 @@ export default function MassSchedule() {
     <Layout>
       <SEO
         title="Mass Times & Liturgy Schedule | St. Joseph Catholic Church Kahawa Sukari"
-        description="St.Joseph Catholic Church Kahawa Sukari | Mass Schedule"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Mass Schedule, Mass Times, Church Events"
+        description="St. Joseph Catholic Church Kahawa Sukari | Mass Schedule"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Mass Schedule, Mass Times, Church Events"
         url="https://stjosephchurchkahawasukari.org/liturgy"
       />
       <div className="min-h-screen bg-gray-50">
@@ -55,7 +55,7 @@ export default function MassSchedule() {
                       <div className="bg-white rounded-md shadow-sm overflow-hidden">
                         <div className="bg-purple-100 px-4 py-2">
                           <p className="text-xs font-medium text-purple-800">
-                            St Joseph Parish
+                            St. Joseph Catholic Church, Kahawa Sukari
                           </p>
                         </div>
                         <div className="px-4 py-3 space-y-1">
@@ -83,7 +83,7 @@ export default function MassSchedule() {
                       <div className="bg-white rounded-md shadow-sm overflow-hidden">
                         <div className="bg-purple-100 px-4 py-2">
                           <p className="text-xs font-medium text-purple-800">
-                            St John Paul <i>II</i> – Wendani
+                            St. John Paul II, Kahawa Wendani
                           </p>
                         </div>
                         <div className="px-4 py-3 space-y-1">
@@ -96,7 +96,7 @@ export default function MassSchedule() {
                           <div className="flex items-center justify-between">
                             <p className="text-gray-700 text-sm">10:30 am</p>
                             <span className="text-xs px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">
-                              Kiswahili
+                              English
                             </span>
                           </div>
                         </div>
@@ -130,7 +130,7 @@ export default function MassSchedule() {
                 </h2>
                 <div className="space-y-4">
                   <div className="bg-gray-50 p-4 rounded-md">
-                    <h3 className="font-medium text-lg">St Joseph Church</h3>
+                    <h3 className="font-medium text-lg">St. Joseph Catholic Church, Kahawa Sukari</h3>
                     <p className="text-gray-600">Monday - Saturday: <b>6:45 am</b></p>
                     <p className="text-gray-500 text-sm mt-1">Includes Morning Prayer</p>
                   </div>
@@ -138,7 +138,7 @@ export default function MassSchedule() {
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3 className="font-medium text-lg">
-                          St Joseph Catholic Church Kahawa Sukari
+                          St. Joseph Catholic Church, Kahawa Sukari
                         </h3>
                         <p className="text-gray-600">2<sup>nd</sup> Wednesday of the month at <b>7:00pm</b></p>
                         <p className="text-gray-500 text-sm mt-1">Eucharistic Adoration</p>

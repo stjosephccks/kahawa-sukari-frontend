@@ -76,7 +76,6 @@ function Charity() {
       dropOff: "Parish Office",
       timing: "Monday to Friday, 8:00 AM - 5:00 PM",
       contact: "Parish Office: +254  726 145609",
-      icon: "🍞",
     },
     {
       category: "Clothing",
@@ -90,7 +89,6 @@ function Charity() {
       dropOff: "Parish Office",
       timing: "Monday to Friday, 8:00 AM - 5:00 PM",
       contact: "Parish Office: +254  726 145609",
-      icon: "👕",
     },
     {
       category: "Other Items",
@@ -104,7 +102,6 @@ function Charity() {
       dropOff: "Parish Office",
       timing: "Monday to Friday, 8:00 AM - 5:00 PM",
       contact: "Parish Office: +254  726 145609",
-      icon: "📦",
     },
   ];
 
@@ -270,9 +267,7 @@ function Charity() {
                   key={index}
                   className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300"
                 >
-                  <div className="text-4xl mb-4 text-center">
-                    {donation.icon}
-                  </div>
+                  <div className="mx-auto mb-4 h-px w-10 bg-[#F4B400]" />
                   <h3 className="text-xl font-semibold mb-4 text-primary text-center">
                     {donation.category}
                   </h3>

@@ -117,7 +117,8 @@ export default function Penance() {
                             Regular Confession Times
                           </h4>
                           <ul className="space-y-2 text-gray-600">
-                            <li>Sunday: 9:00 AM - 11:30 PM</li>
+                            <li>Tuesday – Friday: 5:30 PM</li>
+                            <li>Sunday: 20 minutes before each Mass</li>
                             <li>By appointment: Contact the parish office</li>
                           </ul>
                         </div>
@@ -133,7 +134,7 @@ export default function Penance() {
                         <div>
                           <a
                             href="/liturgy"
-                            className="text-blue-500 hover:text-blue-600"
+                            className="text-primary hover:text-primary-dark underline underline-offset-4"
                           >
                             View Full Confession Schedule
                           </a>

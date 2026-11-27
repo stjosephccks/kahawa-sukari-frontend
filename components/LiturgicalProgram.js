@@ -103,10 +103,9 @@ const LiturgicalResponse = () => {
   };
 
   if (isLoading) return (
-    <div className="text-center py-8">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-      <p className="mt-2 text-gray-600">Loading liturgical program...</p>
-    </div>
+    <p className="border-t border-gray-200 py-10 text-sm text-gray-500">
+      Loading the liturgical programme…
+    </p>
   );
 
   if (error) return null;
@@ -114,10 +113,10 @@ const LiturgicalResponse = () => {
   if (!response) return null;
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
+    <div className="border-t border-gray-200 pt-6">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-primary mb-1">{response.weekTitle}</h2>
-        <p className="text-gray-600">
+        <h3 className="font-display text-xl text-primary">{response.weekTitle}</h3>
+        <p className="mt-1 text-sm text-gray-500">
           {new Date(response.weekStartDate).toLocaleDateString('en-US', { 
             year: 'numeric', 
             month: 'long', 
@@ -131,15 +130,15 @@ const LiturgicalResponse = () => {
       </div>
       
       {/* Day Selector */}
-      <div className="flex flex-wrap gap-2 mb-6 overflow-x-auto pb-2">
+      <div className="mb-8 flex flex-wrap gap-2 overflow-x-auto pb-2">
         {response.days.map((day, index) => (
           <button
             key={index}
             onClick={() => handleDaySelect(day)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium ${
+            className={`border px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.18em] transition-colors ${
               selectedDay?.date === day.date
-                ? 'bg-primary text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                ? 'border-primary bg-primary text-white'
+                : 'border-gray-200 text-gray-600 hover:border-gray-400'
             }`}
           >
             {day?.day?.slice(0, 3)} {day.date}
@@ -149,21 +148,21 @@ const LiturgicalResponse = () => {
       
       {selectedDay && (
         <div className="space-y-6">
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <h3 className="text-xl font-semibold text-primary mb-2">
+          <div className="border-b border-gray-200 pb-5">
+            <h4 className="font-display text-xl text-primary">
               {selectedDay.day}, {selectedDay.date} {selectedDay.month}
-            </h3>
+            </h4>
             
             {(selectedDay.specialCelebration || selectedDay.saint) && (
-              <div className="mb-3">
+              <div className="mt-2">
                 {selectedDay.day === 'SUNDAY' ? (
-                  <p className="font-medium text-lg">{selectedDay.specialCelebration || selectedDay.saint}</p>
+                  <p className="text-[0.95rem] text-gray-700">{selectedDay.specialCelebration || selectedDay.saint}</p>
                 ) : selectedDay.saint && selectedDay.saint !== 'Ordinary Weekday' ? (
-                  <p className="font-medium text-lg">
+                  <p className="text-[0.95rem] text-gray-700">
                     {selectedDay.saint.replace(/^(Feast of|Solemnity of|Memorial of|Optional Memorial of|Commemoration of|Votive Mass of)\s*/i, '')}
                   </p>
                 ) : (
-                  <p className="font-medium text-lg">{selectedDay.specialCelebration}</p>
+                  <p className="text-[0.95rem] text-gray-700">{selectedDay.specialCelebration}</p>
                 )}
               </div>
             )}
@@ -178,30 +177,28 @@ const LiturgicalResponse = () => {
 
           {selectedDay.schedule && selectedDay.schedule.length > 0 && (
             <div>
-              <h4 className="text-lg font-semibold text-primary mb-3">Schedule</h4>
-              <div className="space-y-3">
+              <h4 className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-gray-500">Schedule</h4>
+              <div className="border-t border-gray-200">
                 {selectedDay.schedule.map((service, index) => (
-                  <div 
-                    key={index} 
-                    className={`p-4 rounded-lg ${
-                      service.highlight 
-                        ? 'bg-blue-50 border-l-4 border-primary' 
-                        : 'bg-gray-50 border border-gray-100'
-                    }`}
+                  <div
+                    key={index}
+                    className={`border-b border-gray-200 py-3 ${service.highlight ? 'border-l-2 border-l-secondary pl-4' : ''}`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
                       <div>
-                        <p className="font-medium text-gray-900">
-                          <span className="text-primary">{service.time}</span>  {service.service}
+                        <p className="text-[0.95rem] text-gray-700">
+                          <span className="font-medium tabular-nums text-primary">{service.time}</span>
+                          {'  '}
+                          {service.service}
                         </p>
                         {service.location && (
-                          <p className="text-sm text-gray-600 mt-1">
-                            <span className="font-medium">Location:</span> {service.location}
+                          <p className="mt-1 text-sm text-gray-500">
+                            {service.location}
                           </p>
                         )}
                       </div>
                       {service.language && (
-                        <span className="text-xs bg-primary text-white px-2 py-1 rounded-full whitespace-nowrap">
+                        <span className="shrink-0 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-primary1">
                           {service.language}
                         </span>
                       )}

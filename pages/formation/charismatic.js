@@ -12,9 +12,9 @@ function Charismatic() {
 
   return (
     <Layout>
-    <SEO title="St.Joseph Catholic Church Kahawa Sukari | Catholic Charismatic Renewal"
-        description="St.Joseph Catholic Church Kahawa Sukari | Catholic Charismatic Renewal"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Catholic Charismatic Renewal, Church Catholic Charismatic Renewal, Church Events"
+    <SEO title="St. Joseph Catholic Church Kahawa Sukari | Catholic Charismatic Renewal"
+        description="St. Joseph Catholic Church Kahawa Sukari | Catholic Charismatic Renewal"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Catholic Charismatic Renewal, Church Catholic Charismatic Renewal, Church Events"
         url="https://stjosephchurchkahawasukari.org/formation/charismatic"
       />
       <div className="min-h-screen bg-gray-50">
@@ -156,11 +156,11 @@ function Charismatic() {
                   </div>
                 </div>
 
-                <div className="mt-8 p-6 bg-blue-50 rounded-lg">
-                  <h3 className="text-xl font-bold text-blue-900 mb-4">
+                <div className="mt-8 border border-primary/15 bg-white p-6">
+                  <h3 className="text-xl font-bold text-primary mb-4">
                     Contact Information
                   </h3>
-                  <div className="space-y-2 text-blue-800">
+                  <div className="space-y-2 text-gray-600">
                     <p>
                       <strong>Charismatic Moderator</strong>
                       <br />

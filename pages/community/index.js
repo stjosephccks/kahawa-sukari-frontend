@@ -29,8 +29,8 @@ function Event() {
   return (
     <Layout>
       <SEO title="Parish Events | St. Joseph Catholic Church Kahawa Sukari" 
-          description="St.Joseph Catholic Church Kahawa Sukari | Upcoming and Past Events. As I hope in thee, O Lord, inspire me with that confidence, which brings me to thy holy mountain." 
-          keywords="St.Joseph Catholic Church Kahawa Sukari, Upcoming Events, Past Events, Mass Times, Church Events"
+          description="St. Joseph Catholic Church Kahawa Sukari | Upcoming and Past Events. As I hope in thee, O Lord, inspire me with that confidence, which brings me to thy holy mountain." 
+          keywords="St. Joseph Catholic Church Kahawa Sukari, Upcoming Events, Past Events, Mass Times, Church Events"
           url="https://stjosephchurchkahawasukari.org/community"
      />
       <div className="bg-white min-h-screen pt-20">
@@ -86,9 +86,9 @@ function Event() {
         {upcomingEvents.length === 0 && pastEvents.length > 0 && (
           <div className="container mx-auto px-4 py-16">
             <div className="max-w-2xl mx-auto text-center mb-12">
-              <div className="bg-blue-50 rounded-lg p-8 shadow-sm">
+              <div className="border border-primary/15 bg-white p-8">
                 <svg 
-                  className="w-16 h-16 mx-auto mb-4 text-blue-500" 
+                  className="w-16 h-16 mx-auto mb-4 text-primary/30" 
                   fill="none" 
                   stroke="currentColor" 
                   viewBox="0 0 24 24"

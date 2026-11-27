@@ -37,8 +37,8 @@ function YouthServingChrist() {
   return (
     <Layout>
      <SEO title="Youth Serving Christ (YSC) | St. Joseph Catholic Church Kahawa Sukari"
-        description="St.Joseph Catholic Church Kahawa Sukari | Youth Serving Christ"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Youth Serving Christ, Church Youth Serving Christ, Church Events"
+        description="St. Joseph Catholic Church Kahawa Sukari | Youth Serving Christ"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Youth Serving Christ, Church Youth Serving Christ, Church Events"
         url="https://stjosephchurchkahawasukari.org/formation/ysc"
       />
       <div className="min-h-screen bg-gray-50">

@@ -136,12 +136,12 @@ export default function AnnouncementDoc() {
     };
 
     return (
-        <section className="py-8 px-1 sm:px-2 lg:px-8">
+        <section className="space-y-14">
             {/* Announcement Doc Switcher */}
             {docs.length > 1 && (
-                <div className="flex justify-center mb-6">
+                <div className="mb-6 flex">
                     <select
-                        className="border rounded px-3 py-2 text-base shadow-sm focus:ring focus:ring-primary"
+                        className="border border-gray-300 px-4 py-2 text-sm text-gray-700 focus:border-primary focus:outline-none"
                         value={selectedDocIndex}
                         onChange={e => setSelectedDocIndex(Number(e.target.value))}
                         aria-label="Select announcement document"
@@ -156,43 +156,39 @@ export default function AnnouncementDoc() {
             )}
 
             {/* SUNDAY/LITURGICAL SEASON ONLY */}
-            <header className="mb-8 text-center">
+            <header className="mb-10">
                 {doc.liturgicalSeason && (
-                    <h2 className="text-3xl md:text-4xl font-extrabold ttext-primary tracking-tight mb-2 flex items-center justify-center gap-3">
-                        <span className="inline-block">{doc.liturgicalSeason}</span>
-                        <span className="text-2xl md:text-3xl"></span>
+                    <h2 className="font-display text-2xl text-primary md:text-3xl">
+                        {doc.liturgicalSeason}
                     </h2>
                 )}
-                {
-                    doc.occasion && (
-                        <div className="text-primary text-base md:text-lg mb-1 font-semibold"> Occasion: {doc.occasion}</div>
-                    )
-                }
-
+                {doc.occasion && (
+                    <p className="mt-2 text-sm text-gray-600">{doc.occasion}</p>
+                )}
             </header>
 
             {/* Mass Schedule Section (Dynamic from API) */}
             <section className="mb-8">
                 <AnimatedFadeIn delay={0.05}>
-                    <div className="bg-gray-50 rounded-xl p-4 sm:p-6 shadow-sm">
+                    <div className="border-t border-gray-200 pt-6">
                         
                         
                         {doc.nextWeekMasses && doc.nextWeekMasses.length > 0 && (
                             <div>
-                                <h3 className="text-xl font-semibold text-primary mt-6 mb-2 text-center">Mass Animation Schedule for -{doc.nextWeekOccasion}</h3>
+                                <h3 className="mb-4 font-display text-xl text-primary">Mass animation — {doc.nextWeekOccasion}</h3>
                                 <div className="overflow-x-auto">
                                     <table className="min-w-full text-sm text-left">
                                         <thead>
-                                            <tr className="text-gray-600 border-b">
-                                                <th className="py-2 px-2 font-semibold w-1/2">Time</th>
-                                                <th className="py-2 px-2 font-semibold w-1/2 md:text-right">Group</th>
+                                            <tr className="border-b border-gray-200 text-[0.65rem] uppercase tracking-[0.2em] text-gray-500">
+                                                <th className="w-1/2 py-2 pr-2 font-semibold">Time</th>
+                                                <th className="w-1/2 py-2 pl-2 font-semibold md:text-right">Group</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {doc.nextWeekMasses.map(mass => (
-                                                <tr key={mass._id} className="border-b last:border-b-0">
-                                                    <td className="py-2 px-2 w-1/2">{mass.time}</td>
-                                                    <td className="py-2 px-2 font-medium text-blue-700 w-1/2 md:text-right">{mass.group}</td>
+                                                <tr key={mass._id} className="border-b border-gray-200 last:border-b-0">
+                                                    <td className="w-1/2 py-2.5 pr-2 tabular-nums text-gray-700">{mass.time}</td>
+                                                    <td className="w-1/2 py-2.5 pl-2 font-medium text-primary md:text-right">{mass.group}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -206,29 +202,24 @@ export default function AnnouncementDoc() {
 
             {/* Announcements Section */}
             <section className="mb-8">
-                <h3 className="text-blue-700 mb-6 text-2xl font-bold flex items-center gap-2 tracking-tight justify-center">📢 <span>Announcements</span></h3>
+                <h3 className="mb-6 font-display text-2xl text-primary">Announcements</h3>
                 <div className="flex flex-col gap-6 w-full">
                     {doc.announcements && doc.announcements.length === 0 && (
                         <div className="text-center text-gray-400 italic">No announcements this week.</div>
                     )}
                     {doc.announcements && doc.announcements.map((ann, i) => {
-                        let borderColor = "border-blue-400";
-                        let bgColor = "bg-blue-50";
-                        if (ann.priority === "High") { borderColor = "border-red-500"; bgColor = "bg-red-50"; }
-                        else if (ann.priority === "Medium") { borderColor = "border-orange-400"; bgColor = "bg-orange-50"; }
-                        else if (ann.priority === "Low") { borderColor = "border-green-500"; bgColor = "bg-green-50"; }
+                        let borderColor = "border-gray-300";
+                        if (ann.priority === "High") { borderColor = "border-secondary"; }
+                        else if (ann.priority === "Medium") { borderColor = "border-primary1"; }
                         return (
                             <AnimatedFadeIn key={ann._id} delay={i * 0.1}>
                                 <article
-                                    className={`${bgColor} border-l-4 ${borderColor} rounded-xl p-4 sm:p-6 shadow outline-none transition-all focus:ring-2 focus:ring-blue-300 hover:shadow-lg flex flex-col gap-2`}
+                                    className={`flex flex-col gap-2 border-l-2 ${borderColor} py-5 pl-5 outline-none transition-colors focus:ring-2 focus:ring-primary1/40`}
                                     tabIndex={0}
                                     aria-label={`Announcement: ${ann.title}`}
                                 >
-                                    <div className="flex items-center gap-3 mb-1">
-                                        <span className="text-lg sm:text-xl"></span>
-                                        <span className="font-bold text-base sm:text-lg md:text-xl leading-tight">{ann.title}</span>
-                                    </div>
-                                    <div className="text-gray-800 text-base sm:text-base md:text-lg leading-relaxed whitespace-pre-line">{ann.content}</div>
+                                    <h4 className="font-display text-lg text-primary">{ann.title}</h4>
+                                    <div className="whitespace-pre-line text-[0.95rem] leading-relaxed text-gray-700">{ann.content}</div>
 
                                 </article>
                             </AnimatedFadeIn>
@@ -240,10 +231,8 @@ export default function AnnouncementDoc() {
             {/* Marriage Bann - LOVE THEME ONLY */}
             {doc.matrimonyNotices && doc.matrimonyNotices.length > 0 && (
                 <section className="mb-8">
-                    <h3 className="text-pink-600 mb-6 text-2xl font-bold flex items-center gap-3 justify-center tracking-tight">
-                        <span className="text-3xl">💒</span>
-                        <span>Marriage Bann</span>
-                        <span className="text-3xl">💍</span>
+                    <h3 className="mb-6 font-display text-2xl text-primary">
+                        Marriage Banns
                     </h3>
                     <div className="flex flex-col gap-6 w-full">
                         {doc.matrimonyNotices.map((notice, i) => {
@@ -268,72 +257,62 @@ export default function AnnouncementDoc() {
                             return (
                                 <AnimatedFadeIn key={notice._id} delay={i * 0.12}>
                                     <article
-                                        className="relative bg-white/90 border border-pink-200 rounded-2xl p-4 sm:p-6 shadow-lg flex flex-col gap-4 items-center text-center ring-2 ring-pink-100 hover:ring-pink-300 transition"
+                                        className="flex flex-col items-center gap-4 border border-gray-200 p-6 text-center transition-colors hover:border-gray-300"
                                         tabIndex={0}
                                         aria-label={isGroupWedding ? 'Group Wedding Bann' : `Marriage Bann: ${notice.groomName} & ${notice.brideName}`}
                                     >
-                                        <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-4xl">
-                                            {isGroupWedding ? '👰‍♂️🤵‍♀️' : '💞'}
-                                        </span>
 
                                         {isGroupWedding ? (
                                             <div className="w-full space-y-4">
                                                 {notice.couples.map((couple, idx) => (
                                                     <div key={couple._id} className="w-full">
-                                                        <div className="font-normal text-xl text-gray-700 mb-1">
+                                                        <div className="font-display text-xl text-primary">
                                                             {couple.groomName}
                                                         </div>
-                                                        <div className="text-pink-700 font-bold text-sm md:text-base mb-2 text-center tracking-wide">
-                                                            INTENDS TO CELEBRATE THE SACRAMENT OF MATRIMONY WITH
+                                                        <div className="my-2 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-gray-500">
+                                                            Intends to celebrate the sacrament of matrimony with
                                                         </div>
-                                                        <div className="font-normal text-xl text-gray-700 mb-4">
+                                                        <div className="mb-4 font-display text-xl text-primary">
                                                             {couple.brideName}
                                                         </div>
                                                         {idx < notice.couples.length - 1 && (
-                                                            <div className="border-t border-pink-100 my-4"></div>
+                                                            <div className="my-4 border-t border-gray-200"></div>
                                                         )}
                                                     </div>
                                                 ))}
                                             </div>
                                         ) : (
                                             <>
-                                                <div className="font-bold text-xl md:text-2xl text-pink-700 mb-1 flex flex-col items-center gap-0">
+                                                <div className="flex flex-col items-center gap-0 font-display text-xl text-primary md:text-2xl">
                                                     <span>{notice.groomName}</span>
                                                     {notice.groomParents && (
-                                                        <span className="text-gray-700 text-base md:text-lg font-normal mt-0.5">
-                                                            S/O {notice.groomParents}
+                                                        <span className="mt-1 font-sans text-sm font-normal text-gray-600">
+                                                            Son of {notice.groomParents}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <div className="text-pink-700 font-semibold text-sm md:text-base mb-2 text-center tracking-wide">
-                                                    INTENDS TO CELEBRATE THE SACRAMENT OF MATRIMONY WITH
+                                                <div className="my-3 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-gray-500">
+                                                    Intends to celebrate the sacrament of matrimony with
                                                 </div>
-                                                <div className="font-bold text-xl md:text-2xl text-pink-700 mb-1 flex flex-col items-center gap-0">
+                                                <div className="flex flex-col items-center gap-0 font-display text-xl text-primary md:text-2xl">
                                                     <span>{notice.brideName}</span>
                                                     {notice.brideParents && (
-                                                        <span className="text-gray-700 text-base md:text-lg font-normal mt-0.5">
-                                                            D/O {notice.brideParents}
+                                                        <span className="mt-1 font-sans text-sm font-normal text-gray-600">
+                                                            Daughter of {notice.brideParents}
                                                         </span>
                                                     )}
                                                 </div>
                                             </>
                                         )}
 
-                                        <div className="mt-2 text-gray-600 text-sm w-full">
-                                            <div className="flex items-center justify-center gap-2 mb-1">
-                                                <span className="text-pink-500">📅</span>
-                                                <span>{formatDate(notice.weddingDate)}</span>
-                                            </div>
-                                            <div className="flex items-center justify-center gap-2">
-                                                <span className="text-pink-500">📍</span>
-                                                <span>{notice.venue}</span>
-                                            </div>
+                                        <div className="mt-2 w-full text-sm text-gray-600">
+                                            <p className="mb-1">{formatDate(notice.weddingDate)}</p>
+                                            <p>{notice.venue}</p>
                                         </div>
 
-                                        <div className="mt-2 text-pink-600 font-bold text-base md:text-lg">
+                                        <div className="mt-2 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-primary1">
                                             {getBannText(notice.bannType)}
                                         </div>
-                                        <span className="mt-4 text-3xl animate-pulse">💕</span>
                                     </article>
                                 </AnimatedFadeIn>
                             );

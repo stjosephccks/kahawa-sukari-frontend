@@ -10,11 +10,11 @@ const choirs = [
   {
     name: "PMC Choir",
     practiceDays: ["Sunday at 9:00 AM"],
-    massSchedule: "10:30 AM Mass (Swahili)",
+    massSchedule: "10:00 AM Mass (English)",
     // contactTel: "0755428887",
     moderator: "Moderator: Lorna Karumba",
     description:
-      "The PMC Choir leads the congregation in worship with their harmonious voices at the 10:30 AM Swahili Mass.",
+      "The PMC Choir leads the congregation in worship with their harmonious voices at the 10:00 AM English Mass.",
   },
   {
     name: "St. Romanos Choir",
@@ -33,29 +33,30 @@ const choirs = [
   {
     name: "St. Andrew Choir",
     practiceDays: [
-      "Sunday after 9.00 AM mass",
+      "Sunday after 10:30 AM Mass",
       "Monday at 6:45 PM",
       "Friday at 6:45 PM",
     ],
-    massSchedule: "9:00 AM Mass (Swahili)",
+    massSchedule:
+      "10:30 AM Mass at St. John Paul II, Kahawa Wendani (English)",
     // contactTel: "0723435606",
     moderator: "Chairperson: Samuel Lawrence",
     description:
-      "St. Andrew Choir is known for their contemporary worship music and vibrant performances at the 9:00 AM Swahili Mass.",
+      "St. Andrew Choir is known for their contemporary worship music and vibrant performances at the 10:30 AM English Mass at St. John Paul II, Kahawa Wendani.",
     src: "https://kahawa-sukari.s3.amazonaws.com/stAndrew.jpg",
     },
   {
     name: "Magnificat Choir",
     practiceDays: [
-      "Sunday after 7:30 AM mass",
+      "Sunday after 8:00 AM Mass",
       "Tuesday at 7:00 PM",
       "Thursday at 7:00 PM",
     ],
-    massSchedule: "7:30 AM Mass (English)",
+    massSchedule: "8:00 AM Mass (Kiswahili)",
     // contactTel: "0728319443",
     moderator: "Chairperson: Tom Siahi ",
     description:
-      "Magnificat Choir specializes in classical and traditional church music at the 7:30 AM English Mass.",
+      "Magnificat Choir specializes in classical and traditional church music at the 8:00 AM Kiswahili Mass.",
   },
   {
     name: "St. Gregory Choir",
@@ -64,11 +65,12 @@ const choirs = [
       "Friday at 6:30 PM",
       "Sunday at 2:00 PM",
     ],
-    massSchedule: "9:30 AM Wendani Mass (Swahili)",
+    massSchedule:
+      "Sunday Masses at St. John Paul II, Kahawa Wendani — 8:30 AM (Kiswahili) and 10:30 AM (English)",
     // contactTel: "0755428887",
     moderator: "Chairperson: David Wilson",
     description:
-      "St. Gregory Choir brings a unique blend of traditional and contemporary music to our services at the 9:30 AM Wendani Swahili Mass.",
+      "St. Gregory Choir brings a unique blend of traditional and contemporary music to the Sunday Masses at St. John Paul II, Kahawa Wendani.",
   },
 ];
 
@@ -94,9 +96,9 @@ export default function Choir() {
   return (
     <Layout>
       
-      <SEO title="St.Joseph Catholic Church Kahawa Sukari | Choirs"
-        description="St.Joseph Catholic Church Kahawa Sukari | Choirs"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Choirs, Church Choirs, Church Events"
+      <SEO title="St. Joseph Catholic Church Kahawa Sukari | Choirs"
+        description="St. Joseph Catholic Church Kahawa Sukari | Choirs"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Choirs, Church Choirs, Church Events"
         url="https://stjosephchurchkahawasukari.org/liturgy/choir"
       />
       <div className="min-h-screen bg-gray-50">

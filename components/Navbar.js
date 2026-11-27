@@ -26,7 +26,7 @@ function NavBar() {
   const dropdown =
     "relative lg:absolute right-0 lg:mt-8 rounded-md bg-[#1A9B96] text-white max-w-max py-3 lg:whitespace-nowrap shadow-lg z-[999999]";
   const Navstyles =
-    "text-md lg:py-2 lg:px-6 lg:flex lg:border-b-0 lg:hover:text-purple-600 lg:hover:bg-transparent";
+    "text-[0.95rem] font-medium tracking-wide transition-colors lg:py-2 lg:px-6 lg:flex lg:border-b-0 lg:hover:bg-transparent";
   const activeNav = Navstyles + " text-primary1";
   return (
     <div className="relative z-[999999]">
@@ -568,7 +568,7 @@ function NavBar() {
                           href="/formation/mantle"
                           onClick={handleLinkClick}
                         >
-                          Mantle of St.Joseph
+                          Mantle of St. Joseph
                         </Link>
                       </li>
                       <li>
@@ -706,6 +706,15 @@ function NavBar() {
                     onClick={handleLinkClick}
                   >
                     Calendar
+                  </Link>
+                </li>
+                <li className={Navstyles}>
+                  <Link
+                    className="text-white"
+                    href="/#zaka"
+                    onClick={handleLinkClick}
+                  >
+                    Zaka
                   </Link>
                 </li>
                 <li className={pathname === "/zaka-login" || pathname === "/zaka-dashboard" ? activeNav : Navstyles}>

@@ -13,9 +13,9 @@ export default function EucharisticAdoration() {
 
   return (
     <Layout>
-      <SEO title="St.Joseph Catholic Church Kahawa Sukari | Eucharistic Adoration"
-        description="St.Joseph Catholic Church Kahawa Sukari | Eucharistic Adoration"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Eucharistic Adoration, Church Eucharistic Adoration, Church Events"
+      <SEO title="St. Joseph Catholic Church Kahawa Sukari | Eucharistic Adoration"
+        description="St. Joseph Catholic Church Kahawa Sukari | Eucharistic Adoration"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Eucharistic Adoration, Church Eucharistic Adoration, Church Events"
         url="https://stjosephchurchkahawasukari.org/liturgy/adoration"
       />
       <div className="min-h-screen bg-gray-50">
@@ -40,7 +40,7 @@ export default function EucharisticAdoration() {
                   <ul className="space-y-2 text-gray-600">
                     <li className="flex justify-between">
                       <span>Monday - Saturday</span>
-                      <span className="font-medium">7:00 AM</span>
+                      <span className="font-medium">6:45 AM</span>
                     </li>
                   </ul>
                 </div>
@@ -51,8 +51,8 @@ export default function EucharisticAdoration() {
                   </h3>
                   <ul className="space-y-2 text-gray-600">
                     <li className="flex justify-between">
-                      <span>Second Wesnesday of the Month</span>
-                      <span className="font-medium">6:30 pm</span>
+                      <span>Second Wednesday of the Month</span>
+                      <span className="font-medium">7:00 pm</span>
                     </li>
                     <li className="flex justify-between">
                       <span>Lent and Advent</span>

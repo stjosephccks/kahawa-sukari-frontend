@@ -18,8 +18,8 @@ function MissionaryYouthMovement() {
   return (
     <Layout>
      <SEO title="Missionary Youth Movement (MYM) | St. Joseph Catholic Church Kahawa Sukari"
-        description="St.Joseph Catholic Church Kahawa Sukari | Missionary Youth Movement"
-        keywords="St.Joseph Catholic Church Kahawa Sukari, Missionary Youth Movement, Church Missionary Youth Movement, Church Events"
+        description="St. Joseph Catholic Church Kahawa Sukari | Missionary Youth Movement"
+        keywords="St. Joseph Catholic Church Kahawa Sukari, Missionary Youth Movement, Church Missionary Youth Movement, Church Events"
         url="https://stjosephchurchkahawasukari.org/formation/mym"
       />
       <div className="min-h-screen bg-gray-50">
@@ -123,7 +123,7 @@ function MissionaryYouthMovement() {
                         Liturgical Ministry
                       </h3>
                       <ul className="space-y-2 text-gray-600">
-                        <li>10:30 AM Mass Animation on the last sunday of Holiday Month</li>
+                        <li>Mass animation on the last Sunday of the holiday month</li>
 
                       </ul>
                     </div>

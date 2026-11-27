@@ -2,21 +2,18 @@ import React, { useEffect, useState } from "react";
 
 function Footer() {
   const [isVisible, setIsVisible] = useState(false);
+
   useEffect(() => {
     const toggleVisibility = () => {
-      // if the user scrolls down, show the button
       window.scrollY > 500 ? setIsVisible(true) : setIsVisible(false);
     };
-    // listen for scroll events
     window.addEventListener("scroll", toggleVisibility);
 
-    // clear the listener on component unmount
     return () => {
       window.removeEventListener("scroll", toggleVisibility);
     };
   }, []);
 
-  // handles the animation when scrolling to the top
   const scrollToTop = () => {
     isVisible &&
       window.scrollTo({
@@ -24,63 +21,106 @@ function Footer() {
         behavior: "auto",
       });
   };
+
   return (
-    <div className="bg-primary h-72 flex items-center justify-center">
-      <div className="text-center text-white">
-        <div
-          className={`flex items-center justify-center cursor-pointer transition-opacity duration-200 ${
-            isVisible ? "opacity-100" : "opacity-0"
-          }`}
-          onClick={scrollToTop}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.5}
-            stroke="currentColor"
-            className="w-6 h-6 "
+    <footer className="bg-primary">
+      <div className="mx-auto max-w-6xl px-6 py-16">
+        <div className="flex flex-wrap items-start justify-between gap-8 border-b border-white/15 pb-8">
+          <div>
+            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-secondary">
+              St. Joseph Catholic Church
+            </p>
+            <p className="mt-2 font-display text-2xl text-white">
+              Kahawa Sukari, Nairobi
+            </p>
+          </div>
+
+          <button
+            onClick={scrollToTop}
+            className={`flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/70 transition-opacity duration-200 hover:text-white ${
+              isVisible ? "opacity-100" : "pointer-events-none opacity-0"
+            }`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15 11.25l-3-3m0 0l-3 3m3-3v7.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
-          <span>&nbsp;Back to Top</span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.5}
+              stroke="currentColor"
+              className="h-4 w-4"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4.5 15.75l7.5-7.5 7.5 7.5"
+              />
+            </svg>
+            Back to top
+          </button>
         </div>
 
-        <h3 className="my-2">ST.JOSEPH CATHOLIC CHURCH KAHAWA SUKARI</h3>
-        <h4 className="mb-2">CHURCH OFFICE HOURS</h4>
-        <div className="space-y-1">
-          <p className="">
-            <span className="font-bold">Tuesday - Friday:</span> 8:00 AM - 5:00 PM
-          </p>
-          <p className="">
-            <span className="font-bold">Saturday:</span> 8:00 AM - 12:00 PM
-          </p>
+        <div className="grid gap-10 pt-8 text-sm text-white/70 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <h4 className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/50">
+              Office hours
+            </h4>
+            <p className="mt-3 leading-relaxed">
+              Tuesday – Friday
+              <br />
+              8:00 am – 5:00 pm
+            </p>
+            <p className="mt-2 leading-relaxed">
+              Saturday
+              <br />
+              8:00 am – 12:00 pm
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/50">
+              Contact
+            </h4>
+            <p className="mt-3 leading-relaxed">
+              <a
+                className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+                href="tel:+254726145609"
+              >
+                0726 145 609
+              </a>
+            </p>
+            <p className="mt-2 leading-relaxed">
+              <a
+                className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+                href="mailto:stjosephccks@gmail.com"
+              >
+                stjosephccks@gmail.com
+              </a>
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/50">
+              Address
+            </h4>
+            <p className="mt-3 leading-relaxed">
+              Baringo Road, Kahawa Sukari
+              <br />
+              P O Box 16652, 00620 Mobil Plaza
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-white/50">
+              Parish
+            </h4>
+            <p className="mt-3 leading-relaxed">
+              Under the pastoral care of the Priestly Fraternity of St. Charles
+              Borromeo.
+            </p>
+          </div>
         </div>
-        <h4 className="my-2">
-          PARISH PHONE:{" "}
-          {/* <a className="underline" href="tel: 0726 145609">
-            0726 145609
-          </a> */}
-          &nbsp;&nbsp;|&nbsp;&nbsp;
-          <a className="underline" href="tel: 0726 145609">
-            0726 145609
-          </a>
-        </h4>
-        <h4 className="my-2">
-          EMAIL:{" "}
-          <a className="underline" href="maito:stjosephccks@gmail.com">
-            stjosephccks@gmail.com
-          </a>
-        </h4>
-        <h4 className="my-2"> P O Box 16652, 00620 MOBIL PLAZA</h4>
-    
       </div>
-    
-    </div>
+    </footer>
   );
 }
 

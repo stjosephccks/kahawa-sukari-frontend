@@ -11,10 +11,40 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: "#010c36",
+        primary: {
+          DEFAULT: "#010c36",
+          dark: "#00081f",
+        },
         primary1: "#00ACC1",
-        secondary: "#F4B400 ",
+        secondary: "#F4B400",
         text1: "#1F1F1F",
+      },
+      fontFamily: {
+        sans: [
+          "var(--font-sans)",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-display)",
+          "Georgia",
+          "Cambria",
+          "Times New Roman",
+          "serif",
+        ],
+        serif: [
+          "var(--font-display)",
+          "Georgia",
+          "Cambria",
+          "Times New Roman",
+          "serif",
+        ],
       },
     },
   },
