@@ -103,10 +103,10 @@ export default function ZakaGiving({ onFindZaka, compact = false }) {
               <dd className="mt-1 font-mono text-primary">November</dd>
             </div>
           </dl>
-          <p className="mt-3 text-sm leading-relaxed text-gray-500">
+          {/* <p className="mt-3 text-sm leading-relaxed text-gray-500">
             If M-Pesa asks for the two as a single account number, ask the
             parish office to confirm how they should be written.
-          </p>
+          </p> */}
           <p className="mt-3 text-sm leading-relaxed text-gray-500">
             Not sure of your zaka number? Search for it with the phone number
             the parish has on record.
