@@ -19,6 +19,7 @@ const PayRequestSchema = new Schema({
   mpesaReceipt: String,
   resultDesc: String,
   paidAgainConfirmed: Boolean,
+  lastQueriedAt: Date, // when we last asked Safaricom what happened to the prompt
   ip: String,
 }, { timestamps: true });
 
