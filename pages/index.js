@@ -81,6 +81,19 @@ export default function Home() {
       />
 
       <div className="mx-auto max-w-6xl px-6">
+        {/* Parish notices */}
+        <section
+          id="notices"
+          className="grid gap-10 border-b border-gray-200 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
+        >
+          <SectionHeading
+            eyebrow="Parish notices"
+            title="Latest announcements"
+            lede="Schedules, meetings and everything the parish needs to know this week."
+          />
+          <Announcements maxItems={3} />
+        </section>
+
         {/* Quick links */}
         <nav
           aria-label="Quick links"
@@ -105,19 +118,6 @@ export default function Home() {
         <div className="border-b border-gray-200">
           <ZakaGiving onFindZaka={() => setIsZakaModalOpen(true)} />
         </div>
-
-        {/* Parish notices */}
-        <section
-          id="notices"
-          className="grid gap-10 border-b border-gray-200 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
-        >
-          <SectionHeading
-            eyebrow="Parish notices"
-            title="Latest announcements"
-            lede="Schedules, meetings and everything the parish needs to know this week."
-          />
-          <Announcements maxItems={3} />
-        </section>
 
         {/* Mass & prayer times */}
         <section id="mass-times" className="border-b border-gray-200 py-20">
