@@ -2,6 +2,7 @@
 import mongoose from "mongoose";
 import mongooseConnect from "@/lib/mongoose";
 import PayRequest from "@/models/PayRequest";
+import { stkQuery } from "@/lib/daraja";
 
 const TIMEOUT_MS = 120 * 1000;
 const MOCK_PAYS_AFTER_MS = 6 * 1000;
@@ -20,7 +21,18 @@ export default async function handler(req, res) {
       if (r.mock && age > MOCK_PAYS_AFTER_MS) {
         r.status = 'success'; r.mpesaReceipt = `TEST${String(r._id).slice(-6).toUpperCase()}`; r.resultDesc = 'Test mode - no money moved';
         await r.save();
-      } else if (!r.mock && age > TIMEOUT_MS) {
+      } else if (!r.mock && r.checkoutRequestId && age > 15 * 1000 && (!r.lastQueriedAt || Date.now() - r.lastQueriedAt.getTime() > 8 * 1000)) {
+        // The result call may never arrive: ask Safaricom directly
+        await PayRequest.updateOne({ _id: r._id }, { lastQueriedAt: new Date() });
+        try {
+          const q = await stkQuery(r.church, r.checkoutRequestId);
+          console.log(`[pay] query ${r.accountReference}: ${q.state} ${q.code ?? ''} ${q.desc || ''}`);
+          if (q.state !== 'pending') {
+            r = await PayRequest.findOneAndUpdate({ _id: r._id, status: { $in: ['pending', 'timeout'] } }, { status: q.state, resultDesc: q.desc }, { new: true }) || r;
+          }
+        } catch (e) { console.error('[pay] query failed:', e.message); }
+      }
+      if (r.status === 'pending' && !r.mock && age > TIMEOUT_MS) {
         r.status = 'timeout'; r.resultDesc = 'No answer from the phone';
         await r.updateOne({ status: 'timeout', resultDesc: r.resultDesc });
       }

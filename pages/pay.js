@@ -29,6 +29,9 @@ export default function PayPage() {
   const [amount, setAmount] = useState("");
   const [phone, setPhone] = useState("");
   const [phoneMatches, setPhoneMatches] = useState([]);
+  const [phoneChecked, setPhoneChecked] = useState(false); // the phone lookup has finished for the number typed
+  const [manual, setManual] = useState(false); // typing a zaka number by hand (someone else, or a phone we do not know)
+  const autoFilled = useRef(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [job, setJob] = useState(null); // { id, mock, total, reference, status, receipt, message }
@@ -52,18 +55,29 @@ export default function PayPage() {
     return () => clearTimeout(t);
   }, [zakaNumber, year, now.year]);
 
-  // Offer "is this you?" once a full phone number is typed
+  // The phone number identifies the member: fill in the zaka number from it
   useEffect(() => {
+    setPhoneChecked(false);
     const digits = phone.replace(/\D/g, "");
-    if (digits.length < 9) { setPhoneMatches([]); return; }
+    if (digits.length < 9) {
+      setPhoneMatches([]);
+      if (autoFilled.current) { autoFilled.current = false; setZakaNumber(""); }
+      return;
+    }
+    let stale = false;
     const t = setTimeout(async () => {
       try {
         const r = await fetch(`/api/pay/lookup?phone=${encodeURIComponent(phone)}`);
-        setPhoneMatches((await r.json()).matches || []);
-      } catch { setPhoneMatches([]); }
+        const list = (await r.json()).matches || [];
+        if (stale) return;
+        setPhoneMatches(list);
+        setPhoneChecked(true);
+        if (list.length === 1 && !manual) { autoFilled.current = true; setZakaNumber(list[0].zakaNumber.replace(/\D/g, "")); }
+        else if (autoFilled.current) { autoFilled.current = false; setZakaNumber(""); }
+      } catch { if (!stale) { setPhoneMatches([]); setPhoneChecked(true); } }
     }, 500);
-    return () => clearTimeout(t);
-  }, [phone]);
+    return () => { stale = true; clearTimeout(t); };
+  }, [phone, manual]);
 
   // Follow the payment after the prompt is sent
   useEffect(() => {
@@ -85,15 +99,17 @@ export default function PayPage() {
   const perMonth = parseInt(amount, 10) || 0;
   const total = perMonth * months.length;
   const phoneOwner = phoneMatches.length > 0 && member && !phoneMatches.some((m) => m.zakaNumber === member.zakaNumber);
+  const showZakaInput = manual || (phoneChecked && phoneMatches.length === 0);
+  const pickMember = (num) => { autoFilled.current = false; setManual(false); setZakaNumber(num.replace(/\D/g, "")); };
 
   const toggleMonth = (m) => setMonths((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
 
   async function submit(confirmPaidMonths = false) {
     setError("");
-    if (lookupState !== "found") return setError("Enter a zaka number we can find.");
+    if (lookupState !== "found") return setError("Choose who you are paying zaka for.");
     if (!months.length) return setError("Choose at least one month.");
     if (perMonth < 10) return setError("Enter the amount for each month (at least KES 10).");
-    if (!phone.replace(/\D/g, "")) return setError("Enter the M-Pesa number to pay from.");
+    if (!phone.replace(/\D/g, "")) return setError("Enter your M-Pesa number.");
     setSending(true);
     try {
       const r = await fetch("/api/pay/start", {
@@ -150,16 +166,48 @@ export default function PayPage() {
               </div>
 
               <div>
-                <label htmlFor="zaka" className={labelCls}>Zaka number</label>
-                <input id="zaka" inputMode="numeric" autoComplete="off" className={inputCls} placeholder="e.g. 0004"
-                  value={zakaNumber} onChange={(e) => setZakaNumber(e.target.value.replace(/\D/g, "").slice(0, 8))} />
-                <p className="mt-1.5 min-h-[1.25rem] text-sm">
-                  {lookupState === "loading" && <span className="text-gray-500">Checking…</span>}
-                  {lookupState === "found" && <span className="text-green-700">✓ {member.maskedName} <span className="text-gray-500">(zaka {member.zakaNumber})</span></span>}
-                  {lookupState === "notfound" && <span className="text-red-600">We could not find that number. Please check it.</span>}
-                </p>
+                <label htmlFor="phone" className={labelCls}>Your M-Pesa number</label>
+                <input id="phone" type="tel" inputMode="tel" autoComplete="tel" className={inputCls} placeholder="0712 345 678"
+                  value={phone} onChange={(e) => setPhone(e.target.value.slice(0, 16))} />
+                <p className="mt-1.5 text-xs text-gray-500">The prompt to enter your PIN is sent to this number.</p>
               </div>
 
+              <div>
+                <span className={labelCls}>Paying zaka for</span>
+                {!showZakaInput && phoneMatches.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {phoneMatches.map((m) => (
+                      <button type="button" key={m.zakaNumber} onClick={() => pickMember(m.zakaNumber)}
+                        className={`rounded-lg border px-3 py-2 text-left text-sm ${member?.zakaNumber === m.zakaNumber ? "border-primary bg-primary text-white" : "border-gray-300 text-primary hover:border-primary1"}`}>
+                        <span className="block font-semibold">{m.maskedName}</span>
+                        <span className={member?.zakaNumber === m.zakaNumber ? "text-white/70" : "text-gray-500"}>Zaka {m.zakaNumber}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {!showZakaInput && phoneMatches.length === 0 && (
+                  <p className="text-sm text-gray-500">{phone.replace(/\D/g, "").length >= 9 ? "Checking…" : "Enter your M-Pesa number above."}</p>
+                )}
+                {showZakaInput && (
+                  <div>
+                    {!manual && <p className="mb-2 text-sm text-gray-600">We do not have this number on record. Enter the zaka number instead.</p>}
+                    <input id="zaka" inputMode="numeric" autoComplete="off" className={inputCls} placeholder="Zaka number, e.g. 0004"
+                      value={zakaNumber} onChange={(e) => setZakaNumber(e.target.value.replace(/\D/g, "").slice(0, 8))} />
+                  </div>
+                )}
+                <p className="mt-1.5 min-h-[1.25rem] text-sm">
+                  {lookupState === "loading" && <span className="text-gray-500">Checking…</span>}
+                  {lookupState === "found" && showZakaInput && <span className="text-green-700">✓ {member.maskedName} <span className="text-gray-500">(zaka {member.zakaNumber})</span></span>}
+                  {lookupState === "notfound" && <span className="text-red-600">We could not find that number. Please check it.</span>}
+                </p>
+                {(manual || phoneMatches.length > 0) && <button type="button" className="mt-1 text-sm font-medium text-primary1 underline"
+                  onClick={() => { if (manual) { setManual(false); autoFilled.current = false; if (phoneMatches.length === 1) pickMember(phoneMatches[0].zakaNumber); else setZakaNumber(""); } else { autoFilled.current = false; setManual(true); setZakaNumber(""); } }}>
+                  {manual ? "Back to my own zaka number" : "Paying for someone else?"}
+                </button>}
+                {manual && phoneOwner && (
+                  <p className="mt-2 rounded-md bg-primary1/10 px-3 py-2 text-sm text-primary">You are paying for someone else. The prompt goes to your phone, and the payment is recorded for zaka {member.zakaNumber} ({member.maskedName}).</p>
+                )}
+              </div>
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-sm font-semibold text-primary">Month(s)</span>
@@ -196,28 +244,6 @@ export default function PayPage() {
                   value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 6))} />
                 {months.length > 1 && perMonth > 0 && (
                   <p className="mt-1.5 text-sm text-gray-600">{perMonth.toLocaleString()} × {months.length} months = <strong>KES {total.toLocaleString()}</strong></p>
-                )}
-              </div>
-
-              <div>
-                <label htmlFor="phone" className={labelCls}>M-Pesa number to pay from</label>
-                <input id="phone" type="tel" inputMode="tel" autoComplete="tel" className={inputCls} placeholder="0712 345 678"
-                  value={phone} onChange={(e) => setPhone(e.target.value.slice(0, 16))} />
-                {phoneMatches.length > 0 && (
-                  <div className="mt-2 text-sm text-gray-600">
-                    <p>This number is registered to:</p>
-                    <div className="mt-1.5 flex flex-wrap gap-2">
-                      {phoneMatches.map((m) => (
-                        <button type="button" key={m.zakaNumber} onClick={() => setZakaNumber(m.zakaNumber.replace(/\D/g, ""))}
-                          className={`rounded-full border px-3 py-1 text-sm ${member?.zakaNumber === m.zakaNumber ? "border-primary bg-primary text-white" : "border-primary1 text-primary hover:bg-primary1/10"}`}>
-                          {m.zakaNumber} · {m.maskedName}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {phoneOwner && (
-                  <p className="mt-2 rounded-md bg-primary1/10 px-3 py-2 text-sm text-primary">You are paying for someone else. The prompt goes to your phone, and the payment is recorded for zaka {member.zakaNumber} ({member.maskedName}).</p>
                 )}
               </div>
 
