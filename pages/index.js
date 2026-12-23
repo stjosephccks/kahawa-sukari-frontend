@@ -29,8 +29,8 @@ const quickLinks = [
   },
   {
     title: "Announcements",
-    description: "Notices, mass animation and marriage banns.",
-    href: "#announcements",
+    description: "Parish notices, mass animation and marriage banns.",
+    href: "#notices",
   },
   {
     title: "Zaka",

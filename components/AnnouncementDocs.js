@@ -128,7 +128,13 @@ export default function AnnouncementDoc() {
             </div>
         );
     }
-    if (!doc) return null;
+    if (!doc) {
+        return (
+            <p className="border-t border-gray-200 py-10 text-sm text-gray-500">
+                {error || "This week's mass animation and marriage banns have not been published yet. Please check back soon."}
+            </p>
+        );
+    }
 
     const formatDate = (dateStr) => {
         if (!dateStr) return '';
