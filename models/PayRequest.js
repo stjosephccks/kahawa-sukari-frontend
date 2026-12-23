@@ -18,6 +18,9 @@ const PayRequestSchema = new Schema({
   merchantRequestId: String,
   mpesaReceipt: String,
   resultDesc: String,
+  smsStatus: { type: String, enum: ['sending', 'sent', 'failed'] }, // thank-you text to a payer with no zaka number
+  smsError: String,
+  smsSentAt: Date,
   lastQueriedAt: Date, // when we last asked Safaricom what happened to the prompt
   ip: String,
 }, { timestamps: true });
