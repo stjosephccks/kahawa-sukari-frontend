@@ -41,6 +41,10 @@ export default function PayPage() {
   const [job, setJob] = useState(null); // { id, mock, total, reference, status, receipt, message }
   const lookupSeq = useRef(0);
   const autoFilled = useRef(false);
+  // "Someone else": their zaka number OR their phone number
+  const [otherValue, setOtherValue] = useState("");
+  const [otherMatches, setOtherMatches] = useState([]);
+  const [otherChecked, setOtherChecked] = useState(false);
 
   // Look the zaka number up as it is typed or filled in
   useEffect(() => {
@@ -85,6 +89,25 @@ export default function PayPage() {
     else if (autoFilled.current) { autoFilled.current = false; setZakaNumber(""); }
   }, [phoneMatches, forWho]);
 
+  // "Someone else": 9+ digits is a phone number (look the member up by it); anything shorter is a zaka number
+  useEffect(() => {
+    if (forWho !== "other") return;
+    const digits = otherValue.replace(/\D/g, "");
+    setOtherChecked(false);
+    if (digits.length < 9) { setOtherMatches([]); setZakaNumber(digits.slice(0, 8)); return; }
+    setZakaNumber("");
+    let stale = false;
+    const t = setTimeout(async () => {
+      try {
+        const list = (await (await fetch(`/api/pay/lookup?phone=${encodeURIComponent(otherValue)}`)).json()).matches || [];
+        if (stale) return;
+        setOtherMatches(list); setOtherChecked(true);
+        if (list.length === 1) setZakaNumber(list[0].zakaNumber.replace(/\D/g, ""));
+      } catch { if (!stale) { setOtherMatches([]); setOtherChecked(true); } }
+    }, 500);
+    return () => { stale = true; clearTimeout(t); };
+  }, [otherValue, forWho]);
+
   // Follow the payment after the prompt is sent
   useEffect(() => {
     if (!job || job.status !== "pending") return;
@@ -102,13 +125,14 @@ export default function PayPage() {
   const paidSet = new Set(member?.paidMonths || []);
   const perMonth = parseInt(amount, 10) || 0;
   const total = forWho === "new" ? perMonth : perMonth * months.length;
-  const needsNumberBox = forWho === "other" || (forWho === "me" && phoneChecked && phoneMatches.length === 0);
+  const needsNumberBox = forWho === "me" && phoneChecked && phoneMatches.length === 0;
+  const otherIsPhone = otherValue.replace(/\D/g, "").length >= 9;
 
   const toggleMonth = (m) => setMonths((c) => (c.includes(m) ? c.filter((x) => x !== m) : [...c, m]));
   const choose = (who) => {
     setError(""); autoFilled.current = false;
     setForWho(who);
-    setZakaNumber("");
+    setZakaNumber(""); setOtherValue(""); setOtherMatches([]); setOtherChecked(false);
     setMonths(who === "new" ? [] : months.length ? months : [MONTHS[now.monthIndex]]);
   };
 
@@ -208,11 +232,29 @@ export default function PayPage() {
                 {forWho === "me" && phone.replace(/\D/g, "").length >= 9 && !phoneChecked && <p className="mt-2 text-sm text-gray-500">Checking…</p>}
                 {forWho === "me" && phoneChecked && phoneMatches.length === 0 && <p className="mt-2 text-sm text-gray-600">We do not have this number on record. Enter your zaka number below.</p>}
 
-                {forWho !== "new" && (needsNumberBox) && (
+                {needsNumberBox && (
                   <div className="mt-3">
                     <label htmlFor="zaka" className="sr-only">Zaka number</label>
-                    <input id="zaka" inputMode="numeric" autoComplete="off" className={inputCls} placeholder={forWho === "other" ? "Zaka number of the person you are paying for" : "Your zaka number, e.g. 0004"}
+                    <input id="zaka" inputMode="numeric" autoComplete="off" className={inputCls} placeholder="Your zaka number, e.g. 0004"
                       value={zakaNumber} onChange={(e) => setZakaNumber(e.target.value.replace(/\D/g, "").slice(0, 8))} />
+                  </div>
+                )}
+                {forWho === "other" && (
+                  <div className="mt-3">
+                    <label htmlFor="zaka" className="sr-only">Their zaka number or phone number</label>
+                    <input id="zaka" inputMode="tel" autoComplete="off" className={inputCls} placeholder="Their zaka number or phone number"
+                      value={otherValue} onChange={(e) => setOtherValue(e.target.value.replace(/[^\d+\s]/g, "").slice(0, 16))} />
+                    {otherIsPhone && otherMatches.length > 1 && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {otherMatches.map((m) => (
+                          <button type="button" key={m.zakaNumber} onClick={() => setZakaNumber(m.zakaNumber.replace(/\D/g, ""))}
+                            className={`rounded-lg border px-3 py-2 text-left text-sm ${member?.zakaNumber === m.zakaNumber ? "border-primary bg-primary text-white" : "border-gray-300 text-primary hover:border-primary1"}`}>
+                            <span className="block font-semibold">{m.maskedName}</span>
+                            <span className={member?.zakaNumber === m.zakaNumber ? "text-white/70" : "text-gray-500"}>Zaka {m.zakaNumber}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
                 {forWho !== "new" && (
@@ -220,6 +262,9 @@ export default function PayPage() {
                     {lookupState === "loading" && <span className="text-gray-500">Checking…</span>}
                     {lookupState === "found" && member && <span className="text-green-700">✓ Paying for {member.maskedName} <span className="text-gray-500">(zaka {member.zakaNumber})</span></span>}
                     {lookupState === "notfound" && <span className="text-red-600">We could not find that number. Please check it.</span>}
+                    {forWho === "other" && otherIsPhone && !otherChecked && <span className="text-gray-500">Checking…</span>}
+                    {forWho === "other" && otherIsPhone && otherChecked && otherMatches.length === 0 && <span className="text-red-600">No zaka member has this phone number. Try their zaka number.</span>}
+                    {forWho === "other" && otherIsPhone && otherMatches.length > 1 && lookupState !== "found" && <span className="text-gray-600">This phone is linked to more than one member. Choose one.</span>}
                   </p>
                 )}
 
