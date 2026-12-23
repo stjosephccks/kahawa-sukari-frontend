@@ -25,7 +25,7 @@ export default async function handler(req, res) {
         await r.updateOne({ status: 'timeout', resultDesc: r.resultDesc });
       }
     }
-    const message = { cancelled: 'You cancelled the payment on your phone.', failed: r.resultDesc || 'The payment did not go through.', timeout: 'We did not get an answer from your phone.' }[r.status];
+    const message = { cancelled: 'You cancelled the payment on your phone.', failed: r.resultDesc || 'The payment did not go through.', timeout: null }[r.status];
     return res.json({ status: r.status, mock: r.mock, receipt: r.mpesaReceipt || null, total: r.totalAmount, reference: r.accountReference, message: message || null });
   } catch (e) {
     console.error('pay/status error:', e);

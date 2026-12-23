@@ -14,7 +14,7 @@ export default async function handler(req, res) {
     const items = Object.fromEntries((cb.CallbackMetadata?.Item || []).map((i) => [i.Name, i.Value]));
     const status = cb.ResultCode === 0 ? 'success' : cb.ResultCode === 1032 ? 'cancelled' : 'failed';
     await PayRequest.updateOne(
-      { checkoutRequestId: cb.CheckoutRequestID, status: 'pending' },
+      { checkoutRequestId: cb.CheckoutRequestID, status: { $in: ['pending', 'timeout'] } }, // a late answer still counts
       { status, resultDesc: String(cb.ResultDesc || '').slice(0, 200), ...(items.MpesaReceiptNumber && { mpesaReceipt: String(items.MpesaReceiptNumber) }) }
     );
   } catch (e) {

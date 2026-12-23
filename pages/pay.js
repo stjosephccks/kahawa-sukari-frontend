@@ -254,7 +254,11 @@ export default function PayPage() {
                 <>
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-2xl text-red-600">!</div>
                   <h2 className="mt-4 font-display text-xl text-primary">Payment not completed</h2>
-                  <p className="mt-2 text-sm text-gray-600">{job.message || "The payment did not go through."} You have not been charged.</p>
+                  <p className="mt-2 text-sm text-gray-600">
+                    {job.status === "timeout"
+                      ? "We did not get an answer from your phone. If M-Pesa took the money, it will still be recorded. Check your M-Pesa messages before trying again."
+                      : `${job.message || "The payment did not go through."} You have not been charged.`}
+                  </p>
                 </>
               )}
               {job.status !== "pending" && (
