@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import mongooseConnect from "@/lib/mongoose";
 import PayRequest from "@/models/PayRequest";
 import { stkQuery } from "@/lib/daraja";
+import { sendNoZakaThanks } from "@/lib/payNotify";
 
 const TIMEOUT_MS = 120 * 1000;
 const MOCK_PAYS_AFTER_MS = 6 * 1000;
@@ -29,6 +30,7 @@ export default async function handler(req, res) {
           console.log(`[pay] query ${r.accountReference}: ${q.state} ${q.code ?? ''} ${q.desc || ''}`);
           if (q.state !== 'pending') {
             r = await PayRequest.findOneAndUpdate({ _id: r._id, status: { $in: ['pending', 'timeout'] } }, { status: q.state, resultDesc: q.desc }, { new: true }) || r;
+            if (r.status === 'success') await sendNoZakaThanks(r._id);
           }
         } catch (e) { console.error('[pay] query failed:', e.message); }
       }
