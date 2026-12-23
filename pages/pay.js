@@ -26,7 +26,8 @@ export default function PayPage() {
   const [phoneChecked, setPhoneChecked] = useState(false);
 
   // Who the payment is for: me (found from the phone number), other (zaka number typed), new (no zaka number yet)
-  const [forWho, setForWho] = useState("me");
+  const [pick, setPick] = useState("me"); // what the person chose: me | other | new
+  const [haveNumber, setHaveNumber] = useState(false); // "I have a zaka number" on a phone we do not know
   const [zakaNumber, setZakaNumber] = useState("");
   const [member, setMember] = useState(null); // { zakaNumber, maskedName, paidMonths, years }
   const [lookupState, setLookupState] = useState("idle"); // idle | loading | found | notfound
@@ -45,6 +46,10 @@ export default function PayPage() {
   const [otherValue, setOtherValue] = useState("");
   const [otherMatches, setOtherMatches] = useState([]);
   const [otherChecked, setOtherChecked] = useState(false);
+
+  // A phone that is not registered has no zaka number to find: go straight to paying, unless they say they have one
+  const unknownPhone = pick === "me" && phoneChecked && phoneMatches.length === 0 && !haveNumber;
+  const forWho = unknownPhone ? "new" : pick;
 
   // Look the zaka number up as it is typed or filled in
   useEffect(() => {
@@ -66,7 +71,7 @@ export default function PayPage() {
 
   // The phone number says who "me" is
   useEffect(() => {
-    setPhoneChecked(false);
+    setPhoneChecked(false); setHaveNumber(false);
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 9) { setPhoneMatches([]); return; }
     let stale = false;
@@ -131,7 +136,7 @@ export default function PayPage() {
   const toggleMonth = (m) => setMonths((c) => (c.includes(m) ? c.filter((x) => x !== m) : [...c, m]));
   const choose = (who) => {
     setError(""); autoFilled.current = false;
-    setForWho(who);
+    setPick(who);
     setZakaNumber(""); setOtherValue(""); setOtherMatches([]); setOtherChecked(false);
     setMonths(who === "new" ? [] : months.length ? months : [MONTHS[now.monthIndex]]);
   };
@@ -209,8 +214,8 @@ export default function PayPage() {
                 <span className={labelCls}>Who is this payment for?</span>
                 <div className="grid grid-cols-2 gap-2">
                   {[["me", "Myself"], ["other", "Someone else"]].map(([key, label]) => (
-                    <button type="button" key={key} onClick={() => choose(key)} aria-pressed={forWho === key}
-                      className={`rounded-lg border py-2.5 text-sm font-semibold transition ${forWho === key ? "border-primary bg-primary text-white" : "border-gray-300 bg-white text-primary hover:border-primary1"}`}>
+                    <button type="button" key={key} onClick={() => choose(key)} aria-pressed={pick === key}
+                      className={`rounded-lg border py-2.5 text-sm font-semibold transition ${pick === key ? "border-primary bg-primary text-white" : "border-gray-300 bg-white text-primary hover:border-primary1"}`}>
                       {label}
                     </button>
                   ))}
@@ -272,8 +277,12 @@ export default function PayPage() {
                     <label htmlFor="fullname" className={labelCls}>Your full name</label>
                     <input id="fullname" autoComplete="name" className={inputCls} placeholder="e.g. Jane Wanjiru Kamau"
                       value={fullName} onChange={(e) => setFullName(e.target.value.slice(0, 60))} />
-                    <p className="mt-1.5 text-sm text-gray-600">You can pay without a zaka number. We ask for your name so the parish office can tell who paid and link it to you once you are registered.</p>
-                    <button type="button" className="mt-1 text-sm font-medium text-primary1 underline" onClick={() => choose("me")}>I have a zaka number</button>
+                    <p className="mt-1.5 text-sm text-gray-600">
+                      {unknownPhone
+                        ? "This M-Pesa number is not registered for zaka yet, so there is no zaka number to enter. Just pay. We ask for your name so the parish office can tell who paid and link it to you once you are registered."
+                        : "You can pay without a zaka number. We ask for your name so the parish office can tell who paid and link it to you once you are registered."}
+                    </p>
+                    <button type="button" className="mt-1 text-sm font-medium text-primary1 underline" onClick={() => (unknownPhone ? setHaveNumber(true) : choose("me"))}>I have a zaka number</button>
                   </div>
                 ) : (
                   <button type="button" className="mt-1 text-sm font-medium text-primary1 underline" onClick={() => choose("new")}>I do not have a zaka number</button>
