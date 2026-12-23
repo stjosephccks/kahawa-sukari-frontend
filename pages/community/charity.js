@@ -36,7 +36,8 @@ function Charity() {
       description:
         "A support group dedicated to providing care and assistance to persons living with HIV. The group offers counseling, medical support, and community integration programs.",
       meetingDay: "Thursdays",
-      meetingTime: "2:00 PM - 4:00 PM",
+      meetingTime: "10:30 AM - 1:00 PM",
+      moreInfo: "For more information, contact the parish office or Catechist George.",
       location: "Mabati Church Extention",
       image: "https://kahawa-sukari.s3.amazonaws.com/meetingpoint.webp",
       icon: <FaHospitalUser className="text-4xl text-primary" />,
@@ -53,8 +54,8 @@ function Charity() {
         "Parish Email: stjosephccks@gmail.com",
         "Contact: +254726 145609",
       ],
-      meetingDay: "Second Wednesday of the Month",
-      meetingTime: "6:30 pm",
+      meetingDay: "Tuesdays",
+      meetingTime: "All day, on request",
       image: "https://kahawa-sukari.s3.amazonaws.com/hospitalhands.jpg",
       icon: <FaHandHoldingHeart className="text-4xl text-primary" />,
     },
@@ -192,6 +193,12 @@ function Charity() {
                         <span className="font-medium">Location:</span>{" "}
                         {group.location}
                       </p>
+                      {group.moreInfo && (
+                        <p className="flex items-center text-gray-700">
+                          <FaPhone className="mr-2 text-primary" />
+                          {group.moreInfo}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -231,12 +238,12 @@ function Charity() {
                     <div className="space-y-2">
                       <p className="text-gray-700 flex items-center">
                         <FaClock className="mr-2 text-primary" />
-                        <span className="font-medium">Meeting Day:</span>{" "}
+                        <span className="font-medium">Day:</span>{" "}
                         {service.meetingDay}
                       </p>
                       <p className="text-gray-700 flex items-center">
                         <FaClock className="mr-2 text-primary" />
-                        <span className="font-medium">Meeting Time:</span>{" "}
+                        <span className="font-medium">Time:</span>{" "}
                         {service.meetingTime}
                       </p>
                       {service.contact.map((contact, i) => (
