@@ -163,7 +163,6 @@ export default function PayPage() {
   }
 
   // After a payment: keep the phone and church, start fresh for the next one
-  const another = () => { setJob(null); setError(""); setAmount(""); setFullName(""); choose("other"); };
   const retry = () => { setJob(null); setError(""); };
   const failed = job && ["failed", "cancelled", "timeout"].includes(job.status);
 
@@ -273,7 +272,7 @@ export default function PayPage() {
                     <label htmlFor="fullname" className={labelCls}>Your full name</label>
                     <input id="fullname" autoComplete="name" className={inputCls} placeholder="e.g. Jane Wanjiru Kamau"
                       value={fullName} onChange={(e) => setFullName(e.target.value.slice(0, 60))} />
-                    <p className="mt-1.5 text-sm text-gray-600">You can pay without a zaka number. The parish office will link your payment to a number once you are registered.</p>
+                    <p className="mt-1.5 text-sm text-gray-600">You can pay without a zaka number. We ask for your name so the parish office can tell who paid and link it to you once you are registered.</p>
                     <button type="button" className="mt-1 text-sm font-medium text-primary1 underline" onClick={() => choose("me")}>I have a zaka number</button>
                   </div>
                 ) : (
@@ -357,10 +356,9 @@ export default function PayPage() {
                   </p>
                 </>
               )}
-              {job.status !== "pending" && (
+              {failed && (
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  {failed && <button onClick={retry} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">Try again</button>}
-                  {job.status === "success" && <button onClick={another} className="rounded-lg border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary hover:text-white">Pay for someone else</button>}
+                  <button onClick={retry} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">Try again</button>
                 </div>
               )}
             </div>
