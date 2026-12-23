@@ -16,31 +16,36 @@ function kenyaNow() {
 
 const inputCls = "w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-base text-text1 outline-none focus:border-primary1 focus:ring-2 focus:ring-primary1/30";
 const labelCls = "mb-1.5 block text-sm font-semibold text-primary";
+const kes = (n) => `KES ${Number(n).toLocaleString()}`;
 
 export default function PayPage() {
   const now = useMemo(kenyaNow, []);
   const [church, setChurch] = useState("parish");
+  const [phone, setPhone] = useState("");
+  const [phoneMatches, setPhoneMatches] = useState([]);
+  const [phoneChecked, setPhoneChecked] = useState(false);
+
+  // Who the payment is for: me (found from the phone number), other (zaka number typed), new (no zaka number yet)
+  const [forWho, setForWho] = useState("me");
   const [zakaNumber, setZakaNumber] = useState("");
   const [member, setMember] = useState(null); // { zakaNumber, maskedName, paidMonths, years }
   const [lookupState, setLookupState] = useState("idle"); // idle | loading | found | notfound
+  const [fullName, setFullName] = useState("");
   const [year, setYear] = useState(now.year);
   const [years, setYears] = useState([now.year]);
   const [months, setMonths] = useState([MONTHS[now.monthIndex]]);
   const [amount, setAmount] = useState("");
-  const [phone, setPhone] = useState("");
-  const [phoneMatches, setPhoneMatches] = useState([]);
-  const [phoneChecked, setPhoneChecked] = useState(false); // the phone lookup has finished for the number typed
-  const [manual, setManual] = useState(false); // typing a zaka number by hand (someone else, or a phone we do not know)
-  const autoFilled = useRef(false);
+
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [job, setJob] = useState(null); // { id, mock, total, reference, status, receipt, message }
   const lookupSeq = useRef(0);
+  const autoFilled = useRef(false);
 
-  // Look the zaka number up as it is typed
+  // Look the zaka number up as it is typed or filled in
   useEffect(() => {
     setMember(null);
-    if (!/^\d+$/.test(zakaNumber)) { setLookupState("idle"); return; }
+    if (forWho === "new" || !/^\d+$/.test(zakaNumber)) { setLookupState("idle"); return; }
     setLookupState("loading");
     const seq = ++lookupSeq.current;
     const t = setTimeout(async () => {
@@ -53,17 +58,13 @@ export default function PayPage() {
       } catch { if (seq === lookupSeq.current) setLookupState("idle"); }
     }, 450);
     return () => clearTimeout(t);
-  }, [zakaNumber, year, now.year]);
+  }, [zakaNumber, year, forWho, now.year]);
 
-  // The phone number identifies the member: fill in the zaka number from it
+  // The phone number says who "me" is
   useEffect(() => {
     setPhoneChecked(false);
     const digits = phone.replace(/\D/g, "");
-    if (digits.length < 9) {
-      setPhoneMatches([]);
-      if (autoFilled.current) { autoFilled.current = false; setZakaNumber(""); }
-      return;
-    }
+    if (digits.length < 9) { setPhoneMatches([]); return; }
     let stale = false;
     const t = setTimeout(async () => {
       try {
@@ -72,12 +73,17 @@ export default function PayPage() {
         if (stale) return;
         setPhoneMatches(list);
         setPhoneChecked(true);
-        if (list.length === 1 && !manual) { autoFilled.current = true; setZakaNumber(list[0].zakaNumber.replace(/\D/g, "")); }
-        else if (autoFilled.current) { autoFilled.current = false; setZakaNumber(""); }
       } catch { if (!stale) { setPhoneMatches([]); setPhoneChecked(true); } }
     }, 500);
     return () => { stale = true; clearTimeout(t); };
-  }, [phone, manual]);
+  }, [phone]);
+
+  // "Myself": one registered member on this phone is filled in; several are offered to pick from
+  useEffect(() => {
+    if (forWho !== "me") return;
+    if (phoneMatches.length === 1) { autoFilled.current = true; setZakaNumber(phoneMatches[0].zakaNumber.replace(/\D/g, "")); }
+    else if (autoFilled.current) { autoFilled.current = false; setZakaNumber(""); }
+  }, [phoneMatches, forWho]);
 
   // Follow the payment after the prompt is sent
   useEffect(() => {
@@ -85,8 +91,7 @@ export default function PayPage() {
     let stop = false;
     const tick = async () => {
       try {
-        const r = await fetch(`/api/pay/status?id=${job.id}`);
-        const d = await r.json();
+        const d = await (await fetch(`/api/pay/status?id=${job.id}`)).json();
         if (!stop && d.status && d.status !== "pending") setJob((j) => ({ ...j, ...d }));
       } catch { /* keep trying */ }
     };
@@ -95,35 +100,37 @@ export default function PayPage() {
   }, [job]);
 
   const paidSet = new Set(member?.paidMonths || []);
-  const chosenPaid = months.filter((m) => paidSet.has(m));
   const perMonth = parseInt(amount, 10) || 0;
-  const total = perMonth * months.length;
-  const phoneOwner = phoneMatches.length > 0 && member && !phoneMatches.some((m) => m.zakaNumber === member.zakaNumber);
-  const showZakaInput = manual || (phoneChecked && phoneMatches.length === 0);
-  const pickMember = (num) => { autoFilled.current = false; setManual(false); setZakaNumber(num.replace(/\D/g, "")); };
+  const total = forWho === "new" ? perMonth : perMonth * months.length;
+  const needsNumberBox = forWho === "other" || (forWho === "me" && phoneChecked && phoneMatches.length === 0);
 
-  const toggleMonth = (m) => setMonths((cur) => (cur.includes(m) ? cur.filter((x) => x !== m) : [...cur, m]));
+  const toggleMonth = (m) => setMonths((c) => (c.includes(m) ? c.filter((x) => x !== m) : [...c, m]));
+  const choose = (who) => {
+    setError(""); autoFilled.current = false;
+    setForWho(who);
+    setZakaNumber("");
+    setMonths(who === "new" ? [] : months.length ? months : [MONTHS[now.monthIndex]]);
+  };
 
-  async function submit(confirmPaidMonths = false) {
+  async function submit() {
     setError("");
-    if (lookupState !== "found") return setError("Choose who you are paying zaka for.");
-    if (!months.length) return setError("Choose at least one month.");
-    if (perMonth < 10) return setError("Enter the amount for each month (at least KES 10).");
     if (!phone.replace(/\D/g, "")) return setError("Enter your M-Pesa number.");
+    if (forWho === "new") {
+      if (fullName.trim().length < 3) return setError("Enter your full name.");
+    } else {
+      if (lookupState !== "found") return setError(forWho === "me" ? "We could not match your number to a zaka number. Choose \"Someone else\" and enter the zaka number." : "Enter a zaka number we can find.");
+      if (!months.length) return setError("Choose at least one month.");
+    }
+    if (perMonth < 10) return setError(forWho === "new" ? "Enter the amount (at least KES 10)." : "Enter the amount for each month (at least KES 10).");
     setSending(true);
     try {
-      const r = await fetch("/api/pay/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ church, zakaNumber, year, months, amountPerMonth: perMonth, phone, confirmPaidMonths }),
-      });
+      const body = forWho === "new"
+        ? { church, phone, noZaka: true, fullName: fullName.trim(), amountPerMonth: perMonth }
+        : { church, phone, zakaNumber, year, months, amountPerMonth: perMonth };
+      const r = await fetch("/api/pay/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const d = await r.json();
-      if (r.status === 409 && d.code === "MONTH_ALREADY_PAID") {
-        if (window.confirm(`${d.error}\n\nDo you want to pay for it again?`)) return submit(true);
-        return;
-      }
       if (!r.ok) return setError(d.error || "Something went wrong. Please try again.");
-      setJob({ id: d.id, mock: d.mock, total: d.total, reference: d.accountReference, status: "pending" });
+      setJob({ id: d.id, mock: d.mock, total: d.total, reference: d.accountReference, status: "pending", for: forWho === "new" ? fullName.trim() : `${member.maskedName} (zaka ${member.zakaNumber})` });
     } catch {
       setError("Could not reach the server. Check your internet and try again.");
     } finally {
@@ -131,7 +138,10 @@ export default function PayPage() {
     }
   }
 
-  const reset = () => { const again = job?.status !== "success"; setJob(null); setError(""); if (!again) { setAmount(""); setMonths([MONTHS[now.monthIndex]]); } };
+  // After a payment: keep the phone and church, start fresh for the next one
+  const another = () => { setJob(null); setError(""); setAmount(""); setFullName(""); choose("other"); };
+  const retry = () => { setJob(null); setError(""); };
+  const failed = job && ["failed", "cancelled", "timeout"].includes(job.status);
 
   return (
     <Layout>
@@ -151,7 +161,7 @@ export default function PayPage() {
           )}
 
           {!job && (
-            <form onSubmit={(e) => { e.preventDefault(); submit(false); }} className="mt-6 space-y-6 rounded-2xl border border-primary/10 bg-white p-5 shadow-sm">
+            <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="mt-6 space-y-6 rounded-2xl border border-primary/10 bg-white p-5 shadow-sm">
               <div>
                 <span className={labelCls}>Which church do you belong to?</span>
                 <div className="grid grid-cols-2 gap-2">
@@ -173,11 +183,20 @@ export default function PayPage() {
               </div>
 
               <div>
-                <span className={labelCls}>Paying zaka for</span>
-                {!showZakaInput && phoneMatches.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
+                <span className={labelCls}>Who is this payment for?</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[["me", "Myself"], ["other", "Someone else"]].map(([key, label]) => (
+                    <button type="button" key={key} onClick={() => choose(key)} aria-pressed={forWho === key}
+                      className={`rounded-lg border py-2.5 text-sm font-semibold transition ${forWho === key ? "border-primary bg-primary text-white" : "border-gray-300 bg-white text-primary hover:border-primary1"}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {forWho === "me" && phoneMatches.length > 1 && (
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {phoneMatches.map((m) => (
-                      <button type="button" key={m.zakaNumber} onClick={() => pickMember(m.zakaNumber)}
+                      <button type="button" key={m.zakaNumber} onClick={() => { autoFilled.current = false; setZakaNumber(m.zakaNumber.replace(/\D/g, "")); }}
                         className={`rounded-lg border px-3 py-2 text-left text-sm ${member?.zakaNumber === m.zakaNumber ? "border-primary bg-primary text-white" : "border-gray-300 text-primary hover:border-primary1"}`}>
                         <span className="block font-semibold">{m.maskedName}</span>
                         <span className={member?.zakaNumber === m.zakaNumber ? "text-white/70" : "text-gray-500"}>Zaka {m.zakaNumber}</span>
@@ -185,75 +204,81 @@ export default function PayPage() {
                     ))}
                   </div>
                 )}
-                {!showZakaInput && phoneMatches.length === 0 && (
-                  <p className="text-sm text-gray-500">{phone.replace(/\D/g, "").length >= 9 ? "Checking…" : "Enter your M-Pesa number above."}</p>
-                )}
-                {showZakaInput && (
-                  <div>
-                    {!manual && <p className="mb-2 text-sm text-gray-600">We do not have this number on record. Enter the zaka number instead.</p>}
-                    <input id="zaka" inputMode="numeric" autoComplete="off" className={inputCls} placeholder="Zaka number, e.g. 0004"
+                {forWho === "me" && phone.replace(/\D/g, "").length < 9 && <p className="mt-2 text-sm text-gray-500">Enter your M-Pesa number above and we will find your zaka number.</p>}
+                {forWho === "me" && phone.replace(/\D/g, "").length >= 9 && !phoneChecked && <p className="mt-2 text-sm text-gray-500">Checking…</p>}
+                {forWho === "me" && phoneChecked && phoneMatches.length === 0 && <p className="mt-2 text-sm text-gray-600">We do not have this number on record. Enter your zaka number below.</p>}
+
+                {forWho !== "new" && (needsNumberBox) && (
+                  <div className="mt-3">
+                    <label htmlFor="zaka" className="sr-only">Zaka number</label>
+                    <input id="zaka" inputMode="numeric" autoComplete="off" className={inputCls} placeholder={forWho === "other" ? "Zaka number of the person you are paying for" : "Your zaka number, e.g. 0004"}
                       value={zakaNumber} onChange={(e) => setZakaNumber(e.target.value.replace(/\D/g, "").slice(0, 8))} />
                   </div>
                 )}
-                <p className="mt-1.5 min-h-[1.25rem] text-sm">
-                  {lookupState === "loading" && <span className="text-gray-500">Checking…</span>}
-                  {lookupState === "found" && showZakaInput && <span className="text-green-700">✓ {member.maskedName} <span className="text-gray-500">(zaka {member.zakaNumber})</span></span>}
-                  {lookupState === "notfound" && <span className="text-red-600">We could not find that number. Please check it.</span>}
-                </p>
-                {(manual || phoneMatches.length > 0) && <button type="button" className="mt-1 text-sm font-medium text-primary1 underline"
-                  onClick={() => { if (manual) { setManual(false); autoFilled.current = false; if (phoneMatches.length === 1) pickMember(phoneMatches[0].zakaNumber); else setZakaNumber(""); } else { autoFilled.current = false; setManual(true); setZakaNumber(""); } }}>
-                  {manual ? "Back to my own zaka number" : "Paying for someone else?"}
-                </button>}
-                {manual && phoneOwner && (
-                  <p className="mt-2 rounded-md bg-primary1/10 px-3 py-2 text-sm text-primary">You are paying for someone else. The prompt goes to your phone, and the payment is recorded for zaka {member.zakaNumber} ({member.maskedName}).</p>
+                {forWho !== "new" && (
+                  <p className="mt-2 min-h-[1.25rem] text-sm">
+                    {lookupState === "loading" && <span className="text-gray-500">Checking…</span>}
+                    {lookupState === "found" && member && <span className="text-green-700">✓ Paying for {member.maskedName} <span className="text-gray-500">(zaka {member.zakaNumber})</span></span>}
+                    {lookupState === "notfound" && <span className="text-red-600">We could not find that number. Please check it.</span>}
+                  </p>
                 )}
-              </div>
-              <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-primary">Month(s)</span>
-                  {years.length > 1 ? (
-                    <select value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm">
-                      {years.map((y) => <option key={y}>{y}</option>)}
-                    </select>
-                  ) : <span className="text-sm text-gray-500">{year}</span>}
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {MONTHS.map((m) => {
-                    const on = months.includes(m);
-                    const paid = paidSet.has(m);
-                    return (
-                      <button type="button" key={m} onClick={() => toggleMonth(m)} aria-pressed={on}
-                        title={paid ? "Already has a payment" : undefined}
-                        className={`rounded-lg border py-2.5 text-sm font-medium transition ${on ? (paid ? "border-amber-500 bg-amber-500 text-white" : "border-primary bg-primary text-white") : paid ? "border-gray-200 bg-gray-100 text-gray-400" : "border-gray-300 bg-white text-primary hover:border-primary1"}`}>
-                        {m.slice(0, 3)}{paid ? " ✓" : ""}
-                      </button>
-                    );
-                  })}
-                </div>
-                {chosenPaid.length > 0 && (
-                  <p className="mt-2 text-sm text-amber-700">{chosenPaid.join(", ")} already {chosenPaid.length > 1 ? "have" : "has"} a payment. You will be asked to confirm.</p>
-                )}
-                {member && member.paidMonths.length > 0 && chosenPaid.length === 0 && (
-                  <p className="mt-2 text-xs text-gray-500">✓ = a payment is already recorded for that month.</p>
+
+                {forWho === "new" ? (
+                  <div className="mt-3">
+                    <label htmlFor="fullname" className={labelCls}>Your full name</label>
+                    <input id="fullname" autoComplete="name" className={inputCls} placeholder="e.g. Jane Wanjiru Kamau"
+                      value={fullName} onChange={(e) => setFullName(e.target.value.slice(0, 60))} />
+                    <p className="mt-1.5 text-sm text-gray-600">You can pay without a zaka number. The parish office will link your payment to a number once you are registered.</p>
+                    <button type="button" className="mt-1 text-sm font-medium text-primary1 underline" onClick={() => choose("me")}>I have a zaka number</button>
+                  </div>
+                ) : (
+                  <button type="button" className="mt-1 text-sm font-medium text-primary1 underline" onClick={() => choose("new")}>I do not have a zaka number</button>
                 )}
               </div>
 
+              {forWho !== "new" && (
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="text-sm font-semibold text-primary">Month(s)</span>
+                    {years.length > 1 ? (
+                      <select value={year} onChange={(e) => setYear(parseInt(e.target.value, 10))} className="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm">
+                        {years.map((y) => <option key={y}>{y}</option>)}
+                      </select>
+                    ) : <span className="text-sm text-gray-500">{year}</span>}
+                  </div>
+                  <div className="grid grid-cols-4 gap-2">
+                    {MONTHS.map((m) => {
+                      const on = months.includes(m);
+                      return (
+                        <button type="button" key={m} onClick={() => toggleMonth(m)} aria-pressed={on}
+                          className={`rounded-lg border py-2.5 text-sm font-medium transition ${on ? "border-primary bg-primary text-white" : "border-gray-300 bg-white text-primary hover:border-primary1"}`}>
+                          {m.slice(0, 3)}{paidSet.has(m) ? " ✓" : ""}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {member && member.paidMonths.length > 0 && <p className="mt-2 text-xs text-gray-500">✓ = a payment is already recorded for that month. You can still pay again.</p>}
+                </div>
+              )}
+
               <div>
-                <label htmlFor="amount" className={labelCls}>Amount for each month (KES)</label>
+                <label htmlFor="amount" className={labelCls}>{forWho === "new" ? "Amount (KES)" : "Amount for each month (KES)"}</label>
                 <input id="amount" inputMode="numeric" className={inputCls} placeholder="e.g. 500"
                   value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-                {months.length > 1 && perMonth > 0 && (
-                  <p className="mt-1.5 text-sm text-gray-600">{perMonth.toLocaleString()} × {months.length} months = <strong>KES {total.toLocaleString()}</strong></p>
+                {forWho !== "new" && months.length > 1 && perMonth > 0 && (
+                  <p className="mt-1.5 text-sm text-gray-600">{perMonth.toLocaleString()} × {months.length} months = <strong>{kes(total)}</strong></p>
                 )}
               </div>
 
               {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
 
-              <button type="submit" disabled={sending || lookupState !== "found"}
-                className="w-full rounded-lg bg-primary px-4 py-3.5 text-base font-semibold text-white transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50">
-                {sending ? "Sending…" : total > 0 ? `Pay KES ${total.toLocaleString()} with M-Pesa` : "Pay with M-Pesa"}
-              </button>
-              <p className="text-center text-xs text-gray-500">You will get a prompt on your phone. Enter your M-Pesa PIN to finish.</p>
+              <div>
+                <button type="submit" disabled={sending}
+                  className="w-full rounded-lg bg-primary px-4 py-3.5 text-base font-semibold text-white transition hover:bg-primary-dark disabled:opacity-50">
+                  {sending ? "Sending…" : total > 0 ? `Pay ${kes(total)} with M-Pesa` : "Pay with M-Pesa"}
+                </button>
+                <p className="mt-2 text-center text-xs text-gray-500">You will get a prompt on your phone. Enter your M-Pesa PIN to finish.</p>
+              </div>
             </form>
           )}
 
@@ -263,7 +288,7 @@ export default function PayPage() {
                 <>
                   <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-primary1/30 border-t-primary1" />
                   <h2 className="mt-4 font-display text-xl text-primary">Check your phone</h2>
-                  <p className="mt-2 text-sm text-gray-600">{job.mock ? "Waiting… (the test version completes by itself)" : <>Enter your M-Pesa PIN to pay <strong>KES {job.total.toLocaleString()}</strong>.</>}</p>
+                  <p className="mt-2 text-sm text-gray-600">{job.mock ? "Waiting… (the test version completes by itself)" : <>Enter your M-Pesa PIN to pay <strong>{kes(job.total)}</strong> for {job.for}.</>}</p>
                 </>
               )}
               {job.status === "success" && (
@@ -271,12 +296,12 @@ export default function PayPage() {
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-2xl text-green-700">✓</div>
                   <h2 className="mt-4 font-display text-xl text-primary">{job.mock ? "Test payment complete" : "Thank you"}</h2>
                   <p className="mt-2 text-sm text-gray-600">
-                    {job.mock ? "No money was charged and nothing was recorded." : <>KES {job.total.toLocaleString()} received. It will show on your zaka record shortly.</>}
+                    {job.mock ? "No money was charged and nothing was recorded." : <>{kes(job.total)} received for {job.for}. It will show on the zaka record shortly.</>}
                   </p>
                   {job.receipt && <p className="mt-3 font-mono text-sm tracking-wider text-primary">{job.receipt}</p>}
                 </>
               )}
-              {["failed", "cancelled", "timeout"].includes(job.status) && (
+              {failed && (
                 <>
                   <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-2xl text-red-600">!</div>
                   <h2 className="mt-4 font-display text-xl text-primary">Payment not completed</h2>
@@ -288,9 +313,10 @@ export default function PayPage() {
                 </>
               )}
               {job.status !== "pending" && (
-                <button onClick={reset} className="mt-6 rounded-lg border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary hover:text-white">
-                  {job.status === "success" ? "Pay for someone else" : "Try again"}
-                </button>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  {failed && <button onClick={retry} className="rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">Try again</button>}
+                  {job.status === "success" && <button onClick={another} className="rounded-lg border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary hover:text-white">Pay for someone else</button>}
+                </div>
               )}
             </div>
           )}

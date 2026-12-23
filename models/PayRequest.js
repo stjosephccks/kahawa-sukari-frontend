@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const { Schema, model } = mongoose;
 
 const PayRequestSchema = new Schema({
-  zakaNumber: { type: String, required: true },
+  zakaNumber: { type: String, required: true }, // 'NONE' when the payer has no zaka number yet
   memberName: String,
   church: { type: String, enum: ['parish', 'wendani'], required: true },
   months: [String],
@@ -18,7 +18,6 @@ const PayRequestSchema = new Schema({
   merchantRequestId: String,
   mpesaReceipt: String,
   resultDesc: String,
-  paidAgainConfirmed: Boolean,
   lastQueriedAt: Date, // when we last asked Safaricom what happened to the prompt
   ip: String,
 }, { timestamps: true });
