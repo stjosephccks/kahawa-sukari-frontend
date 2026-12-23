@@ -3,7 +3,7 @@ module.exports = {
   siteUrl: 'https://stjosephchurchkahawasukari.org',
   generateRobotsTxt: true,
   generateIndexSitemap: true,
-  exclude: ['/admin*', '/zaka-login', '/zaka-dashboard'],
+  exclude: ['/admin*', '/zaka-login', '/zaka-dashboard', '/pay'],
   robotsTxtOptions: {
     policies: [
       {
