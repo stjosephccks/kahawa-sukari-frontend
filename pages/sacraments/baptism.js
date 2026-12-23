@@ -123,22 +123,6 @@ export default function Baptism() {
                     </div>
                   </div>
 
-                  <div className="mt-8">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-4">
-                      Required Documents
-                    </h2>
-                    <div className="bg-gray-50 p-6 rounded-lg">
-                      <ul className="list-disc pl-6 space-y-2 text-gray-600">
-                        <li>Child&apos;s birth certificate</li>
-                        <li>
-                          Parents&apos; marriage certificate (if applicable)
-                        </li>
-                        <li>Godparents&apos; Confirmation certificates</li>
-                        <li>Completed Baptism registration form</li>
-                      </ul>
-                    </div>
-                  </div>
-
                   <ContactCard
                     chaplain={chaplain}
                     chapTel={chapTel}

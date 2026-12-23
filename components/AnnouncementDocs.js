@@ -187,7 +187,7 @@ export default function AnnouncementDoc() {
                                         <thead>
                                             <tr className="border-b border-gray-200 text-[0.65rem] uppercase tracking-[0.2em] text-gray-500">
                                                 <th className="w-1/2 py-2 pr-2 font-semibold">Time</th>
-                                                <th className="w-1/2 py-2 pl-2 font-semibold md:text-right">Group</th>
+                                                <th className="w-1/2 py-2 pl-2 font-semibold md:text-right">Animated by</th>
                                             </tr>
                                         </thead>
                                         <tbody>
