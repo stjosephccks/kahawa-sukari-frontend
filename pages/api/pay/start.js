@@ -6,7 +6,7 @@ import { Zaka } from "@/models/Zaka";
 import ZakaPayment from "@/models/ZakaPayment";
 import PayRequest from "@/models/PayRequest";
 import { CHURCHES, MONTHS, MIN_PER_MONTH, MAX_TOTAL, allowedYears, kenyaNow, zakaVariants, normalizePhone, buildAccountReference, tooManyHits, clientIp } from "@/lib/payZaka";
-import { credentialsFor, stkPush } from "@/lib/daraja";
+import { credentialsFor, stkPush, callbackBase } from "@/lib/daraja";
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     });
     if (live) {
       try {
-        const r = await stkPush(church, { phone: msisdn, amount: total, accountReference });
+        const r = await stkPush(church, { phone: msisdn, amount: total, accountReference, baseUrl: callbackBase(req) });
         await PayRequest.updateOne({ _id: doc._id }, { checkoutRequestId: r.checkoutRequestId, merchantRequestId: r.merchantRequestId });
       } catch (e) {
         console.error('STK push failed:', e.message);
