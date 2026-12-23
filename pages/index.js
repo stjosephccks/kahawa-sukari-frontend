@@ -82,15 +82,10 @@ export default function Home() {
 
       <div className="mx-auto max-w-6xl px-6">
         {/* Parish notices */}
-        <section
-          id="notices"
-          className="grid gap-10 border-b border-gray-200 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
-        >
-          <SectionHeading
-            eyebrow="Parish notices"
-            title="Latest announcements"
-            lede="Schedules, meetings and everything the parish needs to know this week."
-          />
+        <section id="notices" className="border-b border-gray-200 pb-14 pt-12">
+          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-primary1">
+            Parish notices
+          </p>
           <Announcements maxItems={3} />
         </section>
 
