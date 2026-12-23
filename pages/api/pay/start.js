@@ -33,8 +33,8 @@ export default async function handler(req, res) {
 
     await mongooseConnect();
     const hourAgo = new Date(Date.now() - 3600 * 1000);
-    if (await PayRequest.countDocuments({ phone: msisdn, createdAt: { $gt: hourAgo } }) >= 12 ||
-        await PayRequest.countDocuments({ ip, createdAt: { $gt: hourAgo } }) >= 30) {
+    if (await PayRequest.countDocuments({ phone: msisdn, createdAt: { $gt: hourAgo } }) >= 6 ||
+        await PayRequest.countDocuments({ ip, createdAt: { $gt: hourAgo } }) >= 20) {
       return res.status(429).json({ error: 'Too many payment attempts. Please wait a while and try again.' });
     }
 
